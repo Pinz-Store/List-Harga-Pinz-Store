@@ -596,7 +596,7 @@ html.vt-fade::view-transition-old(root),html.vt-fade::view-transition-new(root){
 
 <div class="modal-backdrop" id="adminModal">
  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle" aria-describedby="modalDescription">
-  <h3 id="modalTitle">Pilih admin</h3><p id="modalDescription">Pilih admin Pinz Store untuk melanjutkan pesanan melalui WhatsApp.</p>
+  <h3 id="modalTitle">Pilih admin</h3><p id="modalDescription">Pilih admin Pinz Store untuk melanjutkan pesanan melalui WhatsApp.</p><div id="orderFormWrap"></div>
   <button class="admin-choice" data-admin="0"><span><strong>Admin Utama</strong><small>+62 838-7840-5573</small></span><span>↗</span></button>
   <button class="admin-choice" data-admin="1"><span><strong>Admin Kedua</strong><small>+62 859-2462-4105</small></span><span>↗</span></button>
   <button class="close-modal" id="closeModal">Batal</button>
@@ -789,6 +789,9 @@ function openModal(){
 }
 function closeModal(){
  if(!$("#adminModal").classList.contains("show"))return;
+ $("#orderFormWrap").innerHTML="";
+ $$("#adminModal .admin-choice").forEach(b=>b.hidden=false);
+ $("#closeModal").textContent="Batal";
  $("#adminModal").classList.remove("show");
  root.style.overflow="";
  if(lastFocus&&document.contains(lastFocus))lastFocus.focus({preventScroll:true});
@@ -796,9 +799,36 @@ function closeModal(){
 
 function openOrder(name,price,category){
  pendingOrder={name,price,category,type:"product"};
- $("#modalTitle").textContent="Pilih admin";
- $("#modalDescription").textContent=`Order: ${name} — ${price}. Pilih admin untuk melanjutkan ke WhatsApp.`;
+ $("#modalTitle").textContent="Data pesanan";
+ $("#modalDescription").textContent=`Produk: ${name} · ${price}. Isi data berikut untuk mencatat pesanan.`;
+ const wrap=$("#orderFormWrap");
+ wrap.innerHTML=`<form id="pinzOrderForm" style="display:grid;gap:10px;margin:16px 0;text-align:left">
+ <label>Nama pembeli<input name="customer_name" required maxlength="80" autocomplete="name" placeholder="Nama kamu" style="display:block;width:100%;padding:12px;margin-top:5px;border:1px solid #8885;border-radius:10px;background:var(--surface,transparent);color:inherit"></label>
+ <label>Nomor WhatsApp<input name="whatsapp" required maxlength="20" inputmode="tel" placeholder="08xxxxxxxxxx" style="display:block;width:100%;padding:12px;margin-top:5px;border:1px solid #8885;border-radius:10px;background:var(--surface,transparent);color:inherit"></label>
+ <label>Link / ID tujuan<input name="target_url" required maxlength="500" placeholder="Link profil atau ID akun" style="display:block;width:100%;padding:12px;margin-top:5px;border:1px solid #8885;border-radius:10px;background:var(--surface,transparent);color:inherit"></label>
+ <label>Jumlah<input name="quantity" type="number" min="1" max="1000000" value="1" required style="display:block;width:100%;padding:12px;margin-top:5px;border:1px solid #8885;border-radius:10px;background:var(--surface,transparent);color:inherit"></label>
+ <button class="primary-btn" type="submit" id="submitPinzOrder">Kirim pesanan</button><p id="orderFormStatus" role="status" style="font-size:12px"></p></form>`;
+ $$("#adminModal .admin-choice").forEach(b=>b.hidden=true);
+ $("#closeModal").textContent="Batal";
  openModal();
+ $("#pinzOrderForm").addEventListener("submit",submitPinzOrder);
+}
+async function submitPinzOrder(event){
+ event.preventDefault();
+ const form=event.currentTarget,btn=$("#submitPinzOrder"),status=$("#orderFormStatus");
+ const fd=new FormData(form),data=Object.fromEntries(fd.entries());
+ data.service_name=pendingOrder.name; data.category=pendingOrder.category;
+ data.quantity=Number(data.quantity);
+ btn.disabled=true;btn.textContent="Menyimpan...";status.textContent="";
+ try{
+  const res=await fetch("/api/orders",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(data)});
+  const out=await res.json(); if(!res.ok)throw new Error(out.error||"Pesanan gagal disimpan.");
+  const message=`Halo Admin PINZ STORE, saya sudah membuat pesanan ${out.order_code}.\nProduk: ${pendingOrder.name}\nKategori: ${pendingOrder.category}\nHarga tertera: ${pendingOrder.price}\nNama: ${data.customer_name}\nWhatsApp: ${data.whatsapp}\nTujuan: ${data.target_url}\nJumlah: ${data.quantity}\nMohon konfirmasi total pembayaran dan ketersediaannya.`;
+  const wrap=$("#orderFormWrap");
+  wrap.innerHTML=`<p style="margin:14px 0">Pesanan tercatat dengan kode <strong>${escapeHTML(out.order_code)}</strong>.</p><p style="font-size:13px">Buka kedua chat admin berikut dan tekan Kirim agar keduanya menerima detail pesanan.</p>${ADMINS.map(a=>`<a class="admin-choice" style="display:flex;text-decoration:none;margin:8px 0" target="_blank" rel="noopener noreferrer" href="https://wa.me/${a.number}?text=${encodeURIComponent(message)}"><span><strong>${a.name}</strong><small>${a.number}</small></span><span>↗</span></a>`).join("")}`;
+  $("#modalTitle").textContent="Pesanan berhasil dicatat";$("#modalDescription").textContent="Simpan kode pesanan ini untuk pengecekan.";
+  showToast("Pesanan berhasil dicatat.");
+ }catch(err){status.textContent=err.message;btn.disabled=false;btn.textContent="Coba lagi";}
 }
 function openCustom(){
  pendingOrder={type:"custom"};
