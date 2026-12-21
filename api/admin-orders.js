@@ -2,15 +2,15 @@
 const auth = require('./_auth');
 
 module.exports = async (req, res) => {
-  if (req.method !== 'GET') {
-    return res.status(405).json({
-      error: 'Method tidak diizinkan.'
+  if (!auth(req)) {
+    return res.status(401).json({
+      error: 'Silakan login kembali.'
     });
   }
 
-  if (!auth(req)) {
-    return res.status(401).json({
-      error: 'Sesi admin tidak valid. Silakan login kembali.'
+  if (req.method !== 'GET') {
+    return res.status(405).json({
+      error: 'Method tidak diizinkan.'
     });
   }
 
@@ -21,7 +21,7 @@ module.exports = async (req, res) => {
     console.error('Supabase environment variable belum lengkap.');
 
     return res.status(500).json({
-      error: 'Konfigurasi Supabase di server belum lengkap.'
+      error: 'Konfigurasi Supabase di Vercel belum lengkap.'
     });
   }
 
@@ -33,18 +33,19 @@ module.exports = async (req, res) => {
     const response = await fetch(endpoint, {
       headers: {
         apikey: key,
-        Authorization: `Bearer ${key}`
+        Authorization: 'Bearer ' + key
       }
     });
 
     const body = await response.text();
 
     if (!response.ok) {
-      console.error('Supabase orders error:', response.status, body);
+      console.error('Supabase error:', response.status, body);
 
       return res.status(502).json({
         error: 'Supabase gagal mengambil pesanan.',
-        code: response.status
+        detail: body,
+        status: response.status
       });
     }
 
@@ -54,7 +55,8 @@ module.exports = async (req, res) => {
     console.error('Admin orders error:', error);
 
     return res.status(500).json({
-      error: 'Terjadi kesalahan server.'
+      error: 'Kesalahan server.',
+      detail: error.message
     });
   }
 };
