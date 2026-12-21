@@ -800,34 +800,79 @@ function closeModal(){
 function openOrder(name,price,category){
  pendingOrder={name,price,category,type:"product"};
  $("#modalTitle").textContent="Data pesanan";
- $("#modalDescription").textContent=`Produk: ${name} · ${price}. Isi data berikut untuk mencatat pesanan.`;
+ $("#modalDescription").textContent=`Produk: ${name} · ${price}. Isi data berikut, lalu bayar lewat QRIS.`;
  const wrap=$("#orderFormWrap");
  wrap.innerHTML=`<form id="pinzOrderForm" style="display:grid;gap:10px;margin:16px 0;text-align:left">
+ <div id="orderFields" style="display:grid;gap:10px">
  <label>Nama pembeli<input name="customer_name" required maxlength="80" autocomplete="name" placeholder="Nama kamu" style="display:block;width:100%;padding:12px;margin-top:5px;border:1px solid #8885;border-radius:10px;background:var(--surface,transparent);color:inherit"></label>
  <label>Nomor WhatsApp<input name="whatsapp" required maxlength="20" inputmode="tel" placeholder="08xxxxxxxxxx" style="display:block;width:100%;padding:12px;margin-top:5px;border:1px solid #8885;border-radius:10px;background:var(--surface,transparent);color:inherit"></label>
  <label>Link / ID tujuan<input name="target_url" required maxlength="500" placeholder="Link profil atau ID akun" style="display:block;width:100%;padding:12px;margin-top:5px;border:1px solid #8885;border-radius:10px;background:var(--surface,transparent);color:inherit"></label>
  <label>Jumlah<input name="quantity" type="number" min="1" max="1000000" value="1" required style="display:block;width:100%;padding:12px;margin-top:5px;border:1px solid #8885;border-radius:10px;background:var(--surface,transparent);color:inherit"></label>
- <button class="primary-btn" type="submit" id="submitPinzOrder">Kirim pesanan</button><p id="orderFormStatus" role="status" style="font-size:12px"></p></form>`;
+ </div><div id="payStep" hidden style="display:grid;gap:10px">
+ <p style="margin:0">Total bayar (masukkan nominal ini persis):<br><strong id="payTotal" style="font-size:24px;color:var(--text)"></strong></p>
+ <img id="qrisImg" src="/qris.jpg" alt="QRIS PINZ MARKET" style="width:100%;height:auto;border-radius:12px;background:#fff">
+ <label>Bukti pembayaran (JPG/PNG/WEBP, maks. 5 MB)<input id="proofInput" type="file" accept="image/jpeg,image/png,image/webp" style="display:block;width:100%;margin-top:6px"></label>
+ <img id="proofPreview" alt="Preview bukti pembayaran" hidden style="max-width:100%;max-height:260px;margin:auto;border-radius:12px">
+ <button class="custom-btn" type="button" id="proofRemove" hidden>Hapus gambar</button>
+ <button class="custom-btn" type="button" id="payBack">← Ubah data</button></div>
+ <button class="primary-btn" type="submit" id="submitPinzOrder">Lanjut ke pembayaran</button><p id="orderFormStatus" role="status" style="font-size:12px"></p></form>`;
  $$("#adminModal .admin-choice").forEach(b=>b.hidden=true);
  $("#closeModal").textContent="Batal";
  openModal();
  $("#pinzOrderForm").addEventListener("submit",submitPinzOrder);
+ $("#proofInput").addEventListener("change",pickProof);
+ $("#proofRemove").addEventListener("click",()=>{$("#proofInput").value="";pickProof();});
+ $("#payBack").addEventListener("click",()=>showPayStep(false));
+ $("#qrisImg").addEventListener("error",e=>{e.target.dataset.failed="1";$("#orderFormStatus").textContent="QRIS gagal ditampilkan. Jangan transfer dulu, muat ulang halaman atau chat admin.";});
+}
+const rupiah=n=>"Rp"+n.toLocaleString("id-ID");
+const orderTotal=()=>Number(pendingOrder.price.replace(/\D/g,""))*Number($("#pinzOrderForm").elements.quantity.value);
+function showPayStep(on){
+ $("#orderFields").hidden=on;$("#orderFields").style.display=on?"none":"grid";
+ $("#payStep").hidden=!on;$("#payStep").style.display=on?"grid":"none";
+ $("#submitPinzOrder").textContent=on?"Konfirmasi pembayaran":"Lanjut ke pembayaran";
+ $("#orderFormStatus").textContent="";
+ if(on){$("#payTotal").textContent=rupiah(orderTotal());const q=$("#qrisImg");if(q.dataset.failed){delete q.dataset.failed;q.src="/qris.jpg?"+Date.now();}}
+}
+function pickProof(){
+ const input=$("#proofInput"),img=$("#proofPreview"),status=$("#orderFormStatus");
+ let file=input.files[0];status.textContent="";
+ if(file&&(!["image/jpeg","image/png","image/webp"].includes(file.type)||file.size>5*1024*1024)){
+  status.textContent=file.size>5*1024*1024?"File terlalu besar (maks. 5 MB).":"Format tidak didukung. Pakai JPG, PNG, atau WEBP.";
+  input.value="";file=null;
+ }
+ if(img.src)URL.revokeObjectURL(img.src);
+ if(file)img.src=URL.createObjectURL(file);else img.removeAttribute("src");
+ img.hidden=$("#proofRemove").hidden=!file;
+}
+async function postJSON(url,body){
+ const res=await fetch(url,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)});
+ const out=await res.json().catch(()=>({}));
+ if(!res.ok)throw new Error(out.error||"Server tidak dapat dihubungi. Coba lagi.");
+ return out;
 }
 async function submitPinzOrder(event){
  event.preventDefault();
  const form=event.currentTarget,btn=$("#submitPinzOrder"),status=$("#orderFormStatus");
+ if($("#payStep").hidden){showPayStep(true);return;}
+ const file=$("#proofInput").files[0];
+ if($("#qrisImg").dataset.failed){status.textContent="QRIS belum tampil. Klik Ubah data lalu lanjut lagi.";return;}
+ if(!file){status.textContent="Pilih bukti pembayaran dulu.";return;}
  const fd=new FormData(form),data=Object.fromEntries(fd.entries());
  data.service_name=pendingOrder.name; data.category=pendingOrder.category;
  data.quantity=Number(data.quantity);
- btn.disabled=true;btn.textContent="Menyimpan...";status.textContent="";
+ btn.disabled=true;btn.textContent="Mengunggah...";status.textContent="Mengunggah bukti, mohon tunggu.";
  try{
-  const res=await fetch("/api/orders",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(data)});
-  const out=await res.json(); if(!res.ok)throw new Error(out.error||"Pesanan gagal disimpan.");
-  const message=`Halo Admin PINZ STORE, saya sudah membuat pesanan ${out.order_code}.\nProduk: ${pendingOrder.name}\nKategori: ${pendingOrder.category}\nHarga tertera: ${pendingOrder.price}\nNama: ${data.customer_name}\nWhatsApp: ${data.whatsapp}\nTujuan: ${data.target_url}\nJumlah: ${data.quantity}\nMohon konfirmasi total pembayaran dan ketersediaannya.`;
+  const up=await postJSON("/api/upload-url",{type:file.type,size:file.size});
+  const put=await fetch(up.upload_url,{method:"PUT",headers:{"Content-Type":file.type},body:file});
+  if(!put.ok)throw new Error("Upload bukti gagal. Coba lagi.");
+  data.proof_path=up.path;
+  const out=await postJSON("/api/orders",data);
+  const message=`Halo Admin PINZ STORE, saya sudah membuat pesanan ${out.order_code}.\nProduk: ${pendingOrder.name}\nKategori: ${pendingOrder.category}\nTotal dibayar: ${rupiah(out.total_price)}\nNama: ${data.customer_name}\nWhatsApp: ${data.whatsapp}\nTujuan: ${data.target_url}\nJumlah: ${data.quantity}\nBukti QRIS sudah diunggah, mohon diverifikasi.`;
   const wrap=$("#orderFormWrap");
   wrap.innerHTML=`<p style="margin:14px 0">Pesanan tercatat dengan kode <strong>${escapeHTML(out.order_code)}</strong>.</p><p style="font-size:13px">Buka kedua chat admin berikut dan tekan Kirim agar keduanya menerima detail pesanan.</p>${ADMINS.map(a=>`<a class="admin-choice" style="display:flex;text-decoration:none;margin:8px 0" target="_blank" rel="noopener noreferrer" href="https://wa.me/${a.number}?text=${encodeURIComponent(message)}"><span><strong>${a.name}</strong><small>${a.number}</small></span><span>↗</span></a>`).join("")}`;
-  $("#modalTitle").textContent="Pesanan berhasil dicatat";$("#modalDescription").textContent="Simpan kode pesanan ini untuk pengecekan.";
-  showToast("Pesanan berhasil dicatat.");
+  $("#modalTitle").textContent="Pesanan terkirim";$("#modalDescription").textContent="Menunggu verifikasi admin. Simpan kode pesanan ini.";
+  showToast("Pesanan terkirim, menunggu verifikasi.");
  }catch(err){status.textContent=err.message;btn.disabled=false;btn.textContent="Coba lagi";}
 }
 function openCustom(){
