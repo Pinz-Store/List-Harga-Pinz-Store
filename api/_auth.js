@@ -1,0 +1,2 @@
+const crypto=require('crypto');
+module.exports=(req)=>{try{const token=(req.headers.cookie||'').split(';').map(x=>x.trim()).find(x=>x.startsWith('pinz_admin='))?.slice(11);if(!token)return false;const [data,sig]=token.split('.');const expected=crypto.createHmac('sha256',process.env.ADMIN_SESSION_SECRET||'').update(data).digest('base64url');const a=Buffer.from(sig||''),b=Buffer.from(expected);if(a.length!==b.length||!crypto.timingSafeEqual(a,b))return false;return JSON.parse(Buffer.from(data,'base64url').toString()).exp>Date.now();}catch{return false;}};
