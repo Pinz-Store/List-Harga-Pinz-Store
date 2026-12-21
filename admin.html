@@ -199,6 +199,7 @@ Secure Admin Authentication
 <th>Pelanggan</th>
 <th>Produk</th>
 <th>Tujuan / Jumlah</th>
+<th>Total / Bukti</th>
 <th>Pembayaran</th>
 <th>Status</th>
 <th>Aksi</th>
@@ -211,6 +212,11 @@ Secure Admin Authentication
 </section>
 
 </main>
+
+<dialog id="proofDialog" style="padding:12px;border:0;border-radius:16px;background:#18181d;max-width:95vw">
+<img id="proofImg" alt="Bukti pembayaran" style="display:block;max-width:100%;max-height:75vh;margin:auto">
+<form method="dialog" style="text-align:center;margin-top:10px"><button>Tutup</button></form>
+</dialog>
 
 <script>
 const $ = s => document.querySelector(s);
@@ -366,9 +372,16 @@ async function loadOrders() {
         </td>
 
         <td>
+          ${Number(o.total_price) ? 'Rp' + Number(o.total_price).toLocaleString('id-ID') : '-'}<br>
+          ${o.payment_proof_path ? `<button class="proof" data-id="${esc(o.id)}">Lihat bukti</button>` : '<small>Belum ada bukti</small>'}
+        </td>
+
+        <td>
           <select data-pay="${esc(o.id)}">
             ${opts(['pending','paid','rejected'], o.payment_status)}
           </select>
+          ${o.payment_verified_at ? `<br><small>Diverifikasi ${new Date(o.payment_verified_at).toLocaleString('id-ID')}</small>` : ''}
+          ${o.payment_rejection_reason ? `<br><small>Alasan: ${esc(o.payment_rejection_reason)}</small>` : ''}
         </td>
 
         <td>
@@ -379,9 +392,11 @@ async function loadOrders() {
 
         <td>
           <button class="save" data-id="${esc(o.id)}">Simpan</button>
+          <button class="verify" data-id="${esc(o.id)}" data-result="paid">TERIMA PEMBAYARAN</button>
+          <button class="verify" data-id="${esc(o.id)}" data-result="rejected">TOLAK PEMBAYARAN</button>
         </td>
       </tr>
-    `).join('') || '<tr><td colspan="7">Belum ada pesanan.</td></tr>';
+    `).join('') || '<tr><td colspan="8">Belum ada pesanan.</td></tr>';
 
     $('#msg').className = '';
     $('#msg').textContent = '';
@@ -443,6 +458,46 @@ $('#orders').addEventListener('click', async e => {
     b.textContent = 'Simpan';
   }
 });
+
+/* BUKTI & VERIFIKASI */
+$('#orders').addEventListener('click', async e => {
+  const b = e.target.closest('.proof, .verify');
+  if (!b) return;
+  const { id, result } = b.dataset;
+  const body = { id, payment_status: result };
+
+  if (result === 'paid' && !confirm('Sudah cek uang masuk di mutasi QRIS?')) return;
+  if (result === 'rejected') {
+    const reason = prompt('Alasan penolakan (boleh kosong):');
+    if (reason === null) return;
+    body.payment_rejection_reason = reason;
+  }
+
+  b.disabled = true;
+  try {
+    if (result) {
+      body.order_status = $(`[data-status="${id}"]`).value;
+      await api('/api/admin-update-order', { method: 'PATCH', body: JSON.stringify(body) });
+      await loadOrders();
+      $('#msg').className = 'success';
+      $('#msg').textContent = result === 'paid' ? 'Pembayaran diterima.' : 'Pembayaran ditolak.';
+    } else {
+      const { url } = await api('/api/admin-proof?id=' + encodeURIComponent(id));
+      $('#proofImg').src = url;
+      $('#proofDialog').showModal();
+    }
+  } catch (err) {
+    $('#msg').className = 'error';
+    $('#msg').textContent = err.message;
+  } finally {
+    b.disabled = false;
+  }
+});
+$('#proofImg').onerror = () => {
+  $('#proofDialog').close();
+  $('#msg').className = 'error';
+  $('#msg').textContent = 'Bukti pembayaran gagal dimuat.';
+};
 
 /* REFRESH */
 $('#refresh').onclick = loadOrders;
