@@ -1,29 +1,85 @@
-PINZ STORE — PAKET INTEGRASI VERCEL
+🛒 PINZ STORE
 
-ISI PAKET
-- index.html: website utama (desain lama dipertahankan, alur order ditambah)
-- admin.html: dashboard admin di /admin.html
-- api/: endpoint pesanan dan dashboard admin
-- package.json: metadata project
+Your Digital Needs, Made Simple.
 
-SEBELUM DEPLOY
-1. Pastikan tabel public.orders sudah dibuat sesuai skema yang sebelumnya disiapkan. RLS tetap aktif dan jangan membuat policy anon untuk membaca/mengubah orders.
-2. Di Vercel > Project > Settings > Environment Variables, tambahkan:
-   SUPABASE_URL = https://iquausrezraaghwzlhum.supabase.co
-   SUPABASE_SERVICE_ROLE_KEY = (Supabase Dashboard > Project Settings > API Keys > secret/service_role key)
-   ADMIN_PIN = (buat PIN admin sendiri, jangan kirim ke chat)
-   ADMIN_SESSION_SECRET = (buat teks acak panjang minimal 32 karakter)
-3. SERVICE_ROLE_KEY hanya disimpan di Vercel Environment Variables. Jangan masukkan ke HTML, GitHub publik, atau kirim ke siapa pun.
-4. Deploy ulang setelah Environment Variables disimpan.
+Selamat datang di PINZ STORE, tempat untuk memenuhi kebutuhan layanan digital dengan proses pemesanan yang praktis dan mudah.
 
-CARA PAKAI
-- Website: buka domain utama Vercel.
-- Admin: buka https://DOMAIN-KAMU/admin.html
-- Pesanan masuk ke Supabase dan dashboard admin.
-- Pembeli akan mendapat dua tautan WhatsApp. Pembeli harus menekan masing-masing tautan lalu menekan tombol Kirim di WhatsApp; website tidak mengirim pesan otomatis.
+Kami berkomitmen memberikan pengalaman berbelanja yang nyaman, transparan, dan terpercaya.
 
-CATATAN PENTING
-- Untuk tahap awal, total_price disimpan 0 karena harga di katalog HTML belum menjadi katalog harga server yang tervalidasi. Admin perlu mengonfirmasi total harga secara manual sebelum pembayaran. Jangan menganggap nominal dari browser sebagai harga final.
-- Endpoint saat ini menyimpan nama produk/kategori, data pelanggan, target, jumlah, dan kode pesanan. Uji dengan pesanan percobaan sebelum dipakai pelanggan.
-- Lindungi PIN admin. Jika bocor, ganti ADMIN_PIN dan ADMIN_SESSION_SECRET di Vercel lalu deploy ulang.
-- Paket ini tidak menyimpan atau memproses pembayaran otomatis.
+---
+
+🌐 Website Resmi
+
+"Kunjungi PINZ STORE" (https://produk-pinz-store.vercel.app/)
+
+Temukan layanan yang tersedia, periksa harga, dan lakukan pemesanan langsung melalui website kami.
+
+---
+
+📱 Komunitas & Media Sosial
+
+Jangan lewatkan informasi terbaru, promo, dan pembaruan dari PINZ STORE.
+
+- WhatsApp Channel: "Pinz MW Femes 😈" (https://whatsapp.com/channel/0029Vb9P8tmBVJl1bUSX8w1b)
+- TikTok: "@king.pinzz8" (https://www.tiktok.com/@king.pinzz8?_r=1&_t=ZS-9CQWRS2D5Km)
+
+---
+
+🛍️ Cara Membeli
+
+Ikuti langkah-langkah berikut untuk melakukan pemesanan:
+
+1. Buka Website
+   Kunjungi website resmi PINZ STORE.
+
+2. Pilih Layanan
+   Pilih produk atau layanan yang ingin dibeli.
+
+3. Isi Data Pesanan
+   Masukkan nama, nomor WhatsApp, link tujuan, dan jumlah sesuai kebutuhan.
+
+4. Periksa Detail Pesanan
+   Pastikan semua informasi dan total pembayaran sudah benar.
+
+5. Lakukan Pembayaran
+   Scan QRIS yang tersedia dan bayar sesuai nominal yang tertera.
+
+6. Upload Bukti Pembayaran
+   Unggah bukti pembayaran melalui halaman pemesanan.
+
+7. Tunggu Verifikasi Admin
+   Admin akan memeriksa pembayaran dan memperbarui status pesanan.
+
+8. Pesanan Diproses
+   Setelah pembayaran diterima, pesanan akan diproses sesuai layanan yang dipilih.
+
+---
+
+📌 Ketentuan Pemesanan
+
+- Pastikan seluruh data pesanan sudah benar.
+- Lakukan pembayaran sesuai nominal yang ditampilkan.
+- Unggah bukti pembayaran yang valid dan jelas.
+- Jangan mengirim bukti pembayaran palsu atau hasil manipulasi.
+- Simpan bukti pembayaran sampai pesanan selesai.
+- Hubungi admin melalui saluran resmi jika mengalami kendala.
+
+---
+
+💬 Hubungi & Ikuti Kami
+
+Punya pertanyaan atau ingin mendapatkan informasi terbaru?
+
+- "WhatsApp Channel" (https://whatsapp.com/channel/0029Vb9P8tmBVJl1bUSX8w1b)
+- "TikTok PINZ STORE" (https://www.tiktok.com/@king.pinzz8?_r=1&_t=ZS-9CQWRS2D5Km)
+- "Website PINZ STORE" (https://produk-pinz-store.vercel.app/)
+
+---
+
+<p align="center">PINZ STORE
+
+Your Digital Needs, Made Simple.
+
+© PINZ STORE. All Rights Reserved.
+
+</p>
