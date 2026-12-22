@@ -799,6 +799,12 @@ function closeModal(){
 
 function openOrder(name,price,category){
  pendingOrder={name,price,category,type:"product"};
+ if(!CATALOG.some(c=>c.category===category&&c.filter==="suntik")){
+  $("#modalTitle").textContent="Pilih admin";
+  $("#modalDescription").textContent=`Order: ${name} — ${price}. Pilih admin untuk melanjutkan ke WhatsApp.`;
+  openModal();
+  return;
+ }
  $("#modalTitle").textContent="Data pesanan";
  $("#modalDescription").textContent=`Produk: ${name} · ${price}. Isi data berikut, lalu bayar lewat QRIS.`;
  const wrap=$("#orderFormWrap");
