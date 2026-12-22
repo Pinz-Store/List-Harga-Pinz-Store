@@ -92,32 +92,50 @@ header{align-items:flex-start;flex-direction:column}
 }
 </style>
 <style>
-#orders td{overflow-wrap:anywhere;line-height:1.45}
-#orders select{width:100%;min-width:104px}
-#orders td:last-child{display:grid;gap:8px;min-width:150px}
-#orders button{width:100%;min-height:44px;font-size:13px}
-#orders .proof,#orders .save{background:#ffffff0f;color:#f4f4f6;border:1px solid #ffffff2b}
-#orders .proof{margin-top:6px;padding:8px 12px}
-#orders .verify[data-result=paid]{background:#9fe3b4;color:#08200f;border-color:transparent}
-#orders .verify[data-result=rejected]{background:transparent;color:#ffaaaa;border:1px solid #e96b6b66}
-@media(max-width:900px){
- .tablewrap{overflow:visible}
- .tablewrap table{display:block;min-width:0}
- .tablewrap thead{display:none}
- #orders,#orders tr{display:block}
- #orders tr{display:grid;grid-template-columns:1fr 1fr;gap:14px 12px;padding:16px;margin-bottom:14px;border:1px solid #ffffff1f;border-radius:16px;background:#ffffff08}
- #orders td{display:block;min-width:0;padding:0;border:0}
- #orders td::before{display:block;margin-bottom:4px;font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#9a9ca7}
- #orders td:nth-child(1),#orders td:nth-child(4),#orders td:last-child,#orders td[colspan]{grid-column:1/-1}
- #orders td:nth-child(1){padding-bottom:12px;border-bottom:1px solid #ffffff14}
- #orders td:nth-child(2)::before{content:"Pelanggan"}
- #orders td:nth-child(3)::before{content:"Produk"}
- #orders td:nth-child(4)::before{content:"Tujuan / Jumlah"}
- #orders td:nth-child(5)::before{content:"Total / Bukti"}
- #orders td:nth-child(6)::before{content:"Pembayaran"}
- #orders td:nth-child(7)::before{content:"Status pesanan"}
- #orders td:last-child{display:grid;grid-template-columns:1fr 1fr}
- #orders .save{grid-column:1/-1;order:1}
+.panel>strong{font-size:17px}
+.panel>.muted{margin:4px 0 14px;font-size:13px}
+#msg:empty{display:none}
+.orders{display:grid;gap:14px}
+.order{display:grid;gap:0;border:1px solid #ffffff1f;border-radius:16px;background:#ffffff08;overflow:hidden}
+.order>*{padding:14px 16px;min-width:0}
+.order>*+*{border-top:1px solid #ffffff14}
+.o-head{display:flex;justify-content:space-between;gap:10px;align-items:flex-start;background:#ffffff06}
+.o-head b{display:block;font-size:15px;letter-spacing:.02em}
+.o-head small{font-size:12px}
+.lbl{display:block;margin:0 0 3px;font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#9a9ca7}
+.val{overflow-wrap:anywhere;word-break:break-word}
+.o-info{display:grid;gap:12px}
+.link-row{display:flex;gap:8px;align-items:flex-start;justify-content:space-between}
+.link-row .val{flex:1;font-size:13px;color:#d4d5dc}
+.o-pay{display:grid;gap:10px}
+.total{font-size:22px;font-weight:750;letter-spacing:-.01em}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.pill{display:inline-block;padding:3px 10px;border-radius:999px;font-size:12px;font-weight:700;border:1px solid transparent;white-space:nowrap}
+.pill[data-s=paid],.pill[data-s=completed]{color:#9fe3b4;background:#9fe3b41a;border-color:#9fe3b440}
+.pill[data-s=pending],.pill[data-s=waiting]{color:#f5d77a;background:#f5d77a1a;border-color:#f5d77a40}
+.pill[data-s=rejected]{color:#ff9d9d;background:#ff9d9d1a;border-color:#ff9d9d40}
+.pill[data-s=processing]{color:#8fc3ff;background:#8fc3ff1a;border-color:#8fc3ff40}
+.pill[data-s=cancelled]{color:#b4b6c0;background:#ffffff12;border-color:#ffffff26}
+.note{font-size:12px;color:#a2a3ad}
+.note.bad{color:#ff9d9d}
+.o-edit{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.o-edit select{width:100%;padding:10px}
+.o-actions{display:flex;flex-wrap:wrap;gap:8px}
+.o-actions button,.o-pay button,.link-row button{width:auto;min-height:40px;padding:8px 14px;font-size:13px}
+button.ghost{background:#ffffff0f;color:#f4f4f6;border:1px solid #ffffff2b}
+button.ok{background:#9fe3b4;color:#08200f}
+button.no{background:transparent;color:#ff9d9d;border:1px solid #ff9d9d66}
+.link-row button{min-height:34px;padding:5px 12px}
+@media(min-width:900px){
+ .order{grid-template-columns:1.3fr 1fr 1.1fr;grid-template-areas:"h h h" "i p e" "a a a"}
+ .o-head{grid-area:h}.o-info{grid-area:i}.o-pay{grid-area:p;align-content:start}.o-edit{grid-area:e;grid-template-columns:1fr;align-content:start}.o-actions{grid-area:a;justify-content:flex-end}
+ .order>.o-info,.order>.o-pay,.order>.o-edit{border-top:1px solid #ffffff14}
+ .order>.o-pay,.order>.o-edit{border-left:1px solid #ffffff14}
+}
+@media(max-width:480px){
+ .o-edit{grid-template-columns:1fr}
+ .o-actions{flex-direction:column}
+ .o-actions button{width:100%}
 }
 </style>
 </head>
@@ -220,23 +238,7 @@ Secure Admin Authentication
 <p class="muted">Menampilkan maksimal 100 pesanan terbaru.</p>
 <p id="msg" aria-live="polite"></p>
 
-<div class="tablewrap">
-<table>
-<thead>
-<tr>
-<th>Kode / Waktu</th>
-<th>Pelanggan</th>
-<th>Produk</th>
-<th>Tujuan / Jumlah</th>
-<th>Total / Bukti</th>
-<th>Pembayaran</th>
-<th>Status</th>
-<th>Aksi</th>
-</tr>
-</thead>
-<tbody id="orders"></tbody>
-</table>
-</div>
+<div id="orders" class="orders"></div>
 </div>
 </section>
 
@@ -379,53 +381,51 @@ async function loadOrders() {
     }
 
     $('#orders').innerHTML = rows.map(o => `
-      <tr>
-        <td>
-          <b>${esc(o.order_code)}</b>
-          <br>
-          <small>${new Date(o.created_at).toLocaleString('id-ID')}</small>
-        </td>
+      <article class="order">
+        <div class="o-head">
+          <div>
+            <b>${esc(o.order_code)}</b>
+            <small>${new Date(o.created_at).toLocaleString('id-ID')}</small>
+          </div>
+          <span class="pill" data-s="${esc(o.order_status)}">${esc(ST[o.order_status] || o.order_status)}</span>
+        </div>
 
-        <td>
-          ${esc(o.customer_name)}
-          <br>
-          ${esc(o.whatsapp)}
-        </td>
+        <div class="o-info">
+          <div><span class="lbl">Pelanggan</span><span class="val">${esc(o.customer_name)} · ${esc(o.whatsapp)}</span></div>
+          <div><span class="lbl">Produk</span><span class="val">${esc(o.service_name)} × ${esc(o.quantity)}</span></div>
+          <div>
+            <span class="lbl">Link / ID tujuan</span>
+            <div class="link-row">
+              <span class="val">${esc(o.target_url)}</span>
+              <button type="button" class="ghost copy" data-copy="${esc(o.target_url)}">Salin</button>
+            </div>
+          </div>
+        </div>
 
-        <td>${esc(o.service_name)}</td>
+        <div class="o-pay">
+          <div><span class="lbl">Total pembayaran</span><span class="total">${Number(o.total_price) ? 'Rp' + Number(o.total_price).toLocaleString('id-ID') : '-'}</span></div>
+          <div class="row">
+            <span class="pill" data-s="${esc(o.payment_status)}">${esc(PAY[o.payment_status] || o.payment_status)}</span>
+            ${o.payment_proof_path ? `<button type="button" class="ghost proof" data-id="${esc(o.id)}">Lihat bukti</button>` : '<span class="note">Belum ada bukti</span>'}
+          </div>
+          ${o.payment_verified_at ? `<span class="note">Diverifikasi ${new Date(o.payment_verified_at).toLocaleString('id-ID')}</span>` : ''}
+          ${o.payment_rejection_reason ? `<span class="note bad">Alasan: ${esc(o.payment_rejection_reason)}</span>` : ''}
+        </div>
 
-        <td>
-          ${esc(o.target_url)}
-          <br>
-          Jumlah: ${esc(o.quantity)}
-        </td>
+        <div class="o-edit">
+          <label><span class="lbl">Status pembayaran</span>
+            <select data-pay="${esc(o.id)}">${opts(['pending','paid','rejected'], o.payment_status, PAY)}</select></label>
+          <label><span class="lbl">Status pesanan</span>
+            <select data-status="${esc(o.id)}">${opts(['waiting','processing','completed','cancelled'], o.order_status, ST)}</select></label>
+        </div>
 
-        <td>
-          ${Number(o.total_price) ? 'Rp' + Number(o.total_price).toLocaleString('id-ID') : '-'}<br>
-          ${o.payment_proof_path ? `<button class="proof" data-id="${esc(o.id)}">Lihat bukti</button>` : '<small>Belum ada bukti</small>'}
-        </td>
-
-        <td>
-          <select data-pay="${esc(o.id)}">
-            ${opts(['pending','paid','rejected'], o.payment_status)}
-          </select>
-          ${o.payment_verified_at ? `<br><small>Diverifikasi ${new Date(o.payment_verified_at).toLocaleString('id-ID')}</small>` : ''}
-          ${o.payment_rejection_reason ? `<br><small>Alasan: ${esc(o.payment_rejection_reason)}</small>` : ''}
-        </td>
-
-        <td>
-          <select data-status="${esc(o.id)}">
-            ${opts(['waiting','processing','completed','cancelled'], o.order_status)}
-          </select>
-        </td>
-
-        <td>
-          <button class="save" data-id="${esc(o.id)}">Simpan</button>
-          <button class="verify" data-id="${esc(o.id)}" data-result="paid">TERIMA PEMBAYARAN</button>
-          <button class="verify" data-id="${esc(o.id)}" data-result="rejected">TOLAK PEMBAYARAN</button>
-        </td>
-      </tr>
-    `).join('') || '<tr><td colspan="8">Belum ada pesanan.</td></tr>';
+        <div class="o-actions">
+          <button type="button" class="ghost save" data-id="${esc(o.id)}">Simpan</button>
+          <button type="button" class="ok verify" data-id="${esc(o.id)}" data-result="paid">Terima pembayaran</button>
+          <button type="button" class="no verify" data-id="${esc(o.id)}" data-result="rejected">Tolak pembayaran</button>
+        </div>
+      </article>
+    `).join('') || '<p class="muted">Belum ada pesanan.</p>';
 
     $('#msg').className = '';
     $('#msg').textContent = '';
@@ -448,9 +448,11 @@ function esc(x) {
 }
 
 /* SELECT OPTIONS */
-function opts(a, v) {
+const PAY = { pending: 'Menunggu', paid: 'Lunas', rejected: 'Ditolak' };
+const ST = { waiting: 'Menunggu', processing: 'Diproses', completed: 'Selesai', cancelled: 'Dibatalkan' };
+function opts(a, v, map = {}) {
   return a.map(x =>
-    `<option value="${x}" ${x === v ? 'selected' : ''}>${x}</option>`
+    `<option value="${x}" ${x === v ? 'selected' : ''}>${map[x] || x}</option>`
   ).join('');
 }
 
@@ -527,6 +529,25 @@ $('#proofImg').onerror = () => {
   $('#msg').className = 'error';
   $('#msg').textContent = 'Bukti pembayaran gagal dimuat.';
 };
+
+/* SALIN LINK */
+$('#orders').addEventListener('click', async e => {
+  const b = e.target.closest('.copy');
+  if (!b) return;
+  const text = b.dataset.copy;
+  try {
+    await navigator.clipboard.writeText(text);
+  } catch {
+    const t = document.createElement('textarea');
+    t.value = text;
+    document.body.appendChild(t);
+    t.select();
+    document.execCommand('copy');
+    t.remove();
+  }
+  b.textContent = 'Tersalin';
+  setTimeout(() => { b.textContent = 'Salin'; }, 1500);
+});
 
 /* REFRESH */
 $('#refresh').onclick = loadOrders;
