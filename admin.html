@@ -91,6 +91,35 @@ header{align-items:flex-start;flex-direction:column}
 .spin{animation:spin 1s linear infinite!important}
 }
 </style>
+<style>
+#orders td{overflow-wrap:anywhere;line-height:1.45}
+#orders select{width:100%;min-width:104px}
+#orders td:last-child{display:grid;gap:8px;min-width:150px}
+#orders button{width:100%;min-height:44px;font-size:13px}
+#orders .proof,#orders .save{background:#ffffff0f;color:#f4f4f6;border:1px solid #ffffff2b}
+#orders .proof{margin-top:6px;padding:8px 12px}
+#orders .verify[data-result=paid]{background:#9fe3b4;color:#08200f;border-color:transparent}
+#orders .verify[data-result=rejected]{background:transparent;color:#ffaaaa;border:1px solid #e96b6b66}
+@media(max-width:900px){
+ .tablewrap{overflow:visible}
+ .tablewrap table{display:block;min-width:0}
+ .tablewrap thead{display:none}
+ #orders,#orders tr{display:block}
+ #orders tr{display:grid;grid-template-columns:1fr 1fr;gap:14px 12px;padding:16px;margin-bottom:14px;border:1px solid #ffffff1f;border-radius:16px;background:#ffffff08}
+ #orders td{display:block;min-width:0;padding:0;border:0}
+ #orders td::before{display:block;margin-bottom:4px;font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#9a9ca7}
+ #orders td:nth-child(1),#orders td:nth-child(4),#orders td:last-child,#orders td[colspan]{grid-column:1/-1}
+ #orders td:nth-child(1){padding-bottom:12px;border-bottom:1px solid #ffffff14}
+ #orders td:nth-child(2)::before{content:"Pelanggan"}
+ #orders td:nth-child(3)::before{content:"Produk"}
+ #orders td:nth-child(4)::before{content:"Tujuan / Jumlah"}
+ #orders td:nth-child(5)::before{content:"Total / Bukti"}
+ #orders td:nth-child(6)::before{content:"Pembayaran"}
+ #orders td:nth-child(7)::before{content:"Status pesanan"}
+ #orders td:last-child{display:grid;grid-template-columns:1fr 1fr}
+ #orders .save{grid-column:1/-1;order:1}
+}
+</style>
 </head>
 
 <body>
