@@ -137,6 +137,25 @@ button.no{background:transparent;color:#ff9d9d;border:1px solid #ff9d9d66}
  .o-actions{flex-direction:column}
  .o-actions button{width:100%}
 }
+#msg{position:fixed;left:50%;bottom:max(20px,env(safe-area-inset-bottom));transform:translateX(-50%);z-index:50;max-width:92vw;padding:12px 18px;border-radius:12px;background:#1d1d23;border:1px solid #ffffff2b;box-shadow:0 12px 40px #000a;font-size:14px;margin:0}
+#msg.success{border-color:#9fe3b480}#msg.error{border-color:#ff9d9d80}
+.tabs{display:flex;gap:6px;margin:4px 0 12px;padding:4px;border-radius:14px;background:#ffffff0a;border:1px solid #ffffff14}
+.tab{flex:1;min-height:42px;padding:8px 6px;font-size:14px;background:transparent;color:#a2a3ad;border:0}
+.tab.on{background:#e9eaee;color:#111}
+.cnt{display:inline-block;min-width:20px;margin-left:4px;padding:0 6px;border-radius:999px;font-size:12px;background:#ffffff1f;color:inherit}
+.tab.on .cnt{background:#00000020}
+.filters{display:grid;grid-template-columns:2fr 1fr 1fr;gap:8px;margin-bottom:14px}
+.filters input,.filters select{width:100%;font-size:16px;padding:10px}
+.empty{padding:32px 12px;text-align:center;color:#a2a3ad}
+.skel{height:150px;border-radius:16px;background:linear-gradient(90deg,#ffffff08,#ffffff12,#ffffff08) 0 0/200% 100%;animation:sk 1.2s linear infinite}
+@keyframes sk{to{background-position:-200% 0}}
+button.warn{background:transparent;color:#ff9d9d;border:1px solid #ff9d9d66}
+#confirmDialog{padding:20px;border:1px solid #ffffff2b;border-radius:16px;background:#18181d;color:#f4f4f6;max-width:min(92vw,400px)}
+#confirmDialog::backdrop{background:#000a}
+#confirmDialog h3{margin:0 0 8px}#confirmDialog p{margin:0 0 12px;white-space:pre-line;overflow-wrap:anywhere}
+#cfInput{width:100%;margin-bottom:12px}
+#confirmDialog .btns{display:flex;gap:8px;justify-content:flex-end}
+@media(max-width:600px){.filters{grid-template-columns:1fr}.tab{font-size:13px}}
 </style>
 </head>
 
@@ -235,14 +254,30 @@ Secure Admin Authentication
 <section id="dashboard" class="hidden">
 <div class="panel">
 <strong>Daftar pesanan terbaru</strong>
-<p class="muted">Menampilkan maksimal 100 pesanan terbaru.</p>
-<p id="msg" aria-live="polite"></p>
+<p class="muted">Menampilkan maksimal 300 pesanan terbaru.</p>
+<p id="msg" role="status" aria-live="polite"></p>
+<div class="tabs" role="tablist">
+<button type="button" class="tab on" data-tab="active" role="tab">Aktif <span class="cnt" id="c-active">0</span></button>
+<button type="button" class="tab" data-tab="history" role="tab">Riwayat <span class="cnt" id="c-history">0</span></button>
+<button type="button" class="tab" data-tab="trash" role="tab">Sampah <span class="cnt" id="c-trash">0</span></button>
+</div>
+<div class="filters">
+<input id="q" type="search" placeholder="Cari kode atau nama pelanggan" aria-label="Cari pesanan">
+<select id="fPay" aria-label="Filter status pembayaran"><option value="">Semua pembayaran</option><option value="pending">Menunggu</option><option value="paid">Lunas</option><option value="rejected">Ditolak</option></select>
+<select id="fSt" aria-label="Filter status pesanan"><option value="">Semua status pesanan</option><option value="waiting">Menunggu</option><option value="processing">Diproses</option><option value="completed">Selesai</option><option value="cancelled">Dibatalkan</option></select>
+</div>
 
 <div id="orders" class="orders"></div>
 </div>
 </section>
 
 </main>
+
+<dialog id="confirmDialog">
+<h3 id="cfTitle"></h3><p id="cfText"></p>
+<input id="cfInput" hidden placeholder='Ketik "HAPUS" untuk lanjut' autocomplete="off">
+<div class="btns"><button type="button" class="ghost" id="cfNo">Batal</button><button type="button" class="warn" id="cfYes">Lanjut</button></div>
+</dialog>
 
 <dialog id="proofDialog" style="padding:12px;border:0;border-radius:16px;background:#18181d;max-width:95vw">
 <img id="proofImg" alt="Bukti pembayaran" style="display:block;max-width:100%;max-height:75vh;margin:auto">
@@ -368,19 +403,75 @@ $('#loginForm').addEventListener('submit', async e => {
   await loadOrders();
 });
 
-/* LOAD ORDERS */
-async function loadOrders() {
-  $('#msg').className = '';
-  $('#msg').textContent = 'Memuat...';
+/* TAB, CARI, FILTER */
+let ALL = [], TAB = 'active';
+const tabOf = o => o.deleted_at ? 'trash' : (['completed', 'cancelled'].includes(o.order_status) ? 'history' : 'active');
+const EMPTY = { active: 'Belum ada pesanan aktif.', history: 'Belum ada riwayat pesanan.', trash: 'Sampah kosong.' };
+function render() {
+  const cnt = { active: 0, history: 0, trash: 0 };
+  ALL.forEach(o => cnt[tabOf(o)]++);
+  for (const k in cnt) $('#c-' + k).textContent = cnt[k];
+  const q = $('#q').value.trim().toLowerCase(), fp = $('#fPay').value, fs = $('#fSt').value;
+  const list = ALL.filter(o => tabOf(o) === TAB
+    && (!fp || o.payment_status === fp) && (!fs || o.order_status === fs)
+    && (!q || String(o.order_code).toLowerCase().includes(q) || String(o.customer_name).toLowerCase().includes(q)))
+    .sort((a, b) => new Date(b.created_at) - new Date(a.created_at));
+  const filtered = q || fp || fs;
+  $('#orders').innerHTML = list.map(o => card(o, TAB)).join('')
+    || `<div class="empty">${filtered ? 'Tidak ada pesanan yang cocok dengan pencarian atau filter.' : EMPTY[TAB]}</div>`;
+}
+document.querySelector('.tabs').addEventListener('click', e => {
+  const t = e.target.closest('.tab'); if (!t) return;
+  TAB = t.dataset.tab;
+  document.querySelectorAll('.tab').forEach(x => x.classList.toggle('on', x === t));
+  render();
+});
+['#q', '#fPay', '#fSt'].forEach(i => $(i).addEventListener('input', render));
 
+/* NOTIFIKASI OTOMATIS HILANG */
+new MutationObserver(() => {
+  clearTimeout(window.__t);
+  if ($('#msg').textContent) window.__t = setTimeout(() => { $('#msg').textContent = ''; $('#msg').className = ''; }, 4000);
+}).observe($('#msg'), { childList: true, characterData: true, subtree: true });
+
+/* DIALOG KONFIRMASI */
+function ask(title, text, needType) {
+  return new Promise(res => {
+    $('#cfTitle').textContent = title; $('#cfText').textContent = text;
+    $('#cfInput').hidden = !needType; $('#cfInput').value = '';
+    const d = $('#confirmDialog');
+    const done = v => { d.close(); $('#cfYes').onclick = $('#cfNo').onclick = null; res(v); };
+    $('#cfYes').onclick = () => { if (needType && $('#cfInput').value.trim() !== 'HAPUS') { $('#cfInput').focus(); return; } done(true); };
+    $('#cfNo').onclick = () => done(false);
+    d.showModal();
+  });
+}
+
+/* HAPUS / PULIHKAN / HAPUS PERMANEN */
+$('#orders').addEventListener('click', async e => {
+  const b = e.target.closest('.del, .restore, .purge');
+  if (!b) return;
+  const action = b.classList.contains('del') ? 'delete' : b.classList.contains('restore') ? 'restore' : 'purge';
+  const o = ALL.find(x => String(x.id) === b.dataset.id);
+  if (!o) return;
+  const who = `${o.order_code} · ${o.customer_name}`;
+  if (action === 'delete' && !await ask('Hapus pesanan?', `${who}\nPesanan dipindah ke Sampah dan masih bisa dipulihkan.`)) return;
+  if (action === 'purge' && !await ask('Hapus permanen?', `${who}\nData pesanan dan bukti pembayarannya akan hilang selamanya.`, true)) return;
+  b.disabled = true;
   try {
-    const rows = await api('/api/admin-orders');
+    await api('/api/admin-order-trash', { method: 'POST', body: JSON.stringify({ id: b.dataset.id, action }) });
+    await loadOrders();
+    $('#msg').className = 'success';
+    $('#msg').textContent = { delete: 'Pesanan dipindah ke Sampah.', restore: 'Pesanan dipulihkan.', purge: 'Pesanan dihapus permanen.' }[action];
+  } catch (err) {
+    $('#msg').className = 'error';
+    $('#msg').textContent = err.message;
+    b.disabled = false;
+  }
+});
 
-    if (!Array.isArray(rows)) {
-      throw new Error('Format data pesanan tidak valid.');
-    }
-
-    $('#orders').innerHTML = rows.map(o => `
+function card(o, tab) {
+  return `
       <article class="order">
         <div class="o-head">
           <div>
@@ -412,25 +503,39 @@ async function loadOrders() {
           ${o.payment_rejection_reason ? `<span class="note bad">Alasan: ${esc(o.payment_rejection_reason)}</span>` : ''}
         </div>
 
-        <div class="o-edit">
+${tab === 'trash' ? '' : `        <div class="o-edit">
           <label><span class="lbl">Status pembayaran</span>
             <select data-pay="${esc(o.id)}">${opts(['pending','paid','rejected'], o.payment_status, PAY)}</select></label>
           <label><span class="lbl">Status pesanan</span>
             <select data-status="${esc(o.id)}">${opts(['waiting','processing','completed','cancelled'], o.order_status, ST)}</select></label>
         </div>
 
+`}
         <div class="o-actions">
-          <button type="button" class="ghost save" data-id="${esc(o.id)}">Simpan</button>
-          <button type="button" class="ok verify" data-id="${esc(o.id)}" data-result="paid">Terima pembayaran</button>
-          <button type="button" class="no verify" data-id="${esc(o.id)}" data-result="rejected">Tolak pembayaran</button>
+${tab === 'trash' ? `<button type="button" class="ghost restore" data-id="${esc(o.id)}">Pulihkan</button><button type="button" class="warn purge" data-id="${esc(o.id)}">Hapus permanen</button>` : `<button type="button" class="ghost save" data-id="${esc(o.id)}">Simpan</button><button type="button" class="ok verify" data-id="${esc(o.id)}" data-result="paid">Terima pembayaran</button><button type="button" class="no verify" data-id="${esc(o.id)}" data-result="rejected">Tolak pembayaran</button>${tab === 'history' ? `<button type="button" class="warn del" data-id="${esc(o.id)}">Hapus</button>` : ''}`}
         </div>
-      </article>
-    `).join('') || '<p class="muted">Belum ada pesanan.</p>';
+      </article>`;
+}
+
+/* LOAD ORDERS */
+async function loadOrders() {
+  $('#orders').innerHTML = '<div class="skel"></div><div class="skel"></div>';
+
+  try {
+    const rows = await api('/api/admin-orders');
+
+    if (!Array.isArray(rows)) {
+      throw new Error('Format data pesanan tidak valid.');
+    }
+
+    ALL = rows;
+    render();;
 
     $('#msg').className = '';
     $('#msg').textContent = '';
 
   } catch (e) {
+    $('#orders').innerHTML = '<div class="empty">Gagal memuat pesanan. Tekan Refresh untuk mencoba lagi.</div>';
     $('#msg').className = 'error';
     $('#msg').textContent = e.message;
   }
