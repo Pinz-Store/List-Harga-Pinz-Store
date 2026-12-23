@@ -1,6 +1,7 @@
 const crypto = require('crypto');
 const PRICES = require('./_prices');
 const {supa} = require('./_supa');
+const notify = require('./_notify');
 function isImage(b,path){
  if(path.endsWith('.jpg')) return b.subarray(0,3).toString('hex')==='ffd8ff';
  if(path.endsWith('.png')) return b.subarray(0,8).toString('hex')==='89504e470d0a1a0a';
@@ -33,6 +34,7 @@ module.exports = async (req,res) => {
   const url=process.env.SUPABASE_URL.replace(/\/$/,'')+'/rest/v1/orders';
   const r=await fetch(url,{method:'POST',headers:{apikey:SUPABASE_SERVICE_ROLE_KEY,Authorization:'Bearer '+SUPABASE_SERVICE_ROLE_KEY,'Content-Type':'application/json',Prefer:'return=minimal'},body:JSON.stringify({order_code,customer_name:name,whatsapp:wa,service_name:service+' ['+category+']',target_url:target,quantity,total_price,payment_proof_path:path,payment_status:'pending',order_status:'waiting'})});
   if(!r.ok){const t=await r.text(); console.error('Supabase insert:',t);return json(res,502,{error:'Database menolak pesanan. Periksa struktur tabel orders.'});}
-  return json(res,201,{ok:true,order_code,total_price});
+  await notify(`🛒 Pesanan baru ${order_code}\nPelanggan: ${name} (${wa})\nProduk: ${service} × ${quantity}\nTotal: Rp${total_price.toLocaleString('id-ID')}\nTujuan: ${target}\nBukti sudah diunggah, menunggu verifikasi.\nhttps://${req.headers.host}/admin.html`);
+ return json(res,201,{ok:true,order_code,total_price});
  } catch(e){ console.error(e); return json(res,500,{error:'Terjadi kesalahan server.'}); }
 };
