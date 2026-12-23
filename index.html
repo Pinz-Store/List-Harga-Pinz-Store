@@ -468,6 +468,43 @@ html.vt-fade::view-transition-old(root),html.vt-fade::view-transition-new(root){
 .rv-pick button{flex:1;min-height:46px;font-size:22px;border:1px solid var(--line-strong);border-radius:12px;background:transparent;color:var(--muted)}
 .rv-pick button.on{color:#f5c542;border-color:#f5c542}
 #rvModal{z-index:110}
+.rv-head{align-items:center;gap:16px;padding:20px;border:1px solid var(--line);border-radius:22px;background:var(--panel)}
+.rv-score{display:grid;justify-items:center;gap:2px;min-width:96px;padding:12px 16px;border-radius:16px;background:var(--solid);border:1px solid var(--line)}
+.rv-score b{font:700 38px/1 var(--display);letter-spacing:-.03em}
+.rv-score small{font-size:11.5px;color:var(--muted)}
+.rv-lead{flex:1;min-width:180px}
+.rv-lead .rv-sum{margin:6px 0 0}
+.rv-write{margin-left:auto}
+.rv-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:14px;margin-top:16px}
+.rv-card{gap:12px;padding:18px;border-radius:20px;transition:transform .25s ease,border-color .25s ease}
+@media(hover:hover){.rv-card:hover{transform:translateY(-3px);border-color:var(--line-strong)}}
+.rv-who{display:flex;align-items:center;gap:10px}
+.rv-who>div{flex:1;min-width:0;display:grid}
+.rv-who b{font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rv-who small{font-size:11.5px;color:var(--muted)}
+.rv-av{flex:none;width:38px;height:38px;border-radius:50%;display:grid;place-items:center;background:var(--ink);color:var(--on-ink);font:700 15px var(--display)}
+.rv-text{font-size:14.5px;line-height:1.6}
+.rv-imgbtn{display:block;width:100%;padding:0;border:0;border-radius:14px;overflow:hidden;background:var(--solid);cursor:zoom-in}
+.rv-img{display:block;width:100%;height:180px;max-height:none;object-fit:cover;object-position:top;transition:transform .4s ease}
+@media(hover:hover){.rv-imgbtn:hover .rv-img{transform:scale(1.04)}}
+.rv-tag{justify-self:start;padding:3px 10px;border-radius:999px;border:1px solid var(--line);font-size:11.5px;color:var(--muted)}
+.rv-empty{grid-column:1/-1;padding:36px 16px;text-align:center;border:1.5px dashed var(--line-strong);border-radius:20px;color:var(--muted)}
+.rv-empty b{display:block;margin-bottom:6px;font-size:28px;color:#f5c542}
+.rv-skel{height:150px;border-radius:20px;background:linear-gradient(90deg,var(--panel),var(--solid),var(--panel)) 0 0/200% 100%;animation:rvsk 1.3s linear infinite}
+@keyframes rvsk{to{background-position:-200% 0}}
+.rv-note{margin:10px 0 4px;padding:12px 14px;border-radius:14px;border:1px solid #f5c54255;background:#f5c5420f;font-size:13px;line-height:1.55}
+.rv-light{position:fixed;inset:0;z-index:120;display:none;place-items:center;padding:16px;background:#000d}
+.rv-light.show{display:grid}
+.rv-light img{max-width:100%;max-height:82vh;border-radius:14px}
+.rv-light button{position:absolute;top:max(16px,env(safe-area-inset-top));right:16px;min-height:44px;padding:0 18px;border-radius:999px;border:0;background:#fff;color:#111;font-weight:600}
+@media(max-width:640px){
+ .rv-head{padding:16px}.rv-write{width:100%;margin:0}
+ .rv-list{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:12px;margin-inline:-24px;padding:4px 24px 12px;scrollbar-width:none}
+ .rv-list::-webkit-scrollbar{display:none}
+ .rv-card{flex:0 0 86%;scroll-snap-align:center}
+ .rv-empty{flex:1 0 100%}
+}
+@media(prefers-reduced-motion:reduce){.rv-card,.rv-img,.rv-skel{transition:none;animation:none}}
 </style>
 </head>
 <body>
@@ -595,9 +632,12 @@ html.vt-fade::view-transition-old(root),html.vt-fade::view-transition-new(root){
 <!-- ================= KOMUNITAS ================= -->
 <section class="section" id="ulasan" aria-labelledby="rvTitle">
  <div class="container">
-  <div class="rv-head"><div><h2 id="rvTitle">Ulasan pembeli</h2><p class="rv-sum" id="rvSummary">Memuat ulasan...</p></div>
-  <button type="button" class="primary-btn rv-write" id="rvOpen">Tulis ulasan</button></div>
-  <div class="rv-list" id="rvList"></div>
+  <div class="rv-head">
+   <div class="rv-score" aria-hidden="true"><b id="rvAvg">–</b><span class="rv-stars" id="rvAvgStars">☆☆☆☆☆</span><small id="rvCount">Memuat</small></div>
+   <div class="rv-lead"><h2 id="rvTitle">Ulasan pembeli</h2><p class="rv-sum" id="rvSummary">Memuat ulasan...</p></div>
+   <button type="button" class="primary-btn rv-write" id="rvOpen">Tulis ulasan</button>
+  </div>
+  <div class="rv-list" id="rvList"><div class="rv-skel"></div><div class="rv-skel"></div></div>
  </div>
 </section>
 
@@ -648,7 +688,7 @@ html.vt-fade::view-transition-old(root),html.vt-fade::view-transition-new(root){
 
 <div class="modal-backdrop" id="rvModal"><div class="modal" role="dialog" aria-modal="true" aria-labelledby="rvFormTitle">
  <h3 id="rvFormTitle">Tulis ulasan</h3>
- <p class="rv-meta">Ulasanmu tampil setelah disetujui admin. Pakai nama samaran, jangan tulis nomor WhatsApp atau data pribadi.</p>
+ <div class="rv-note"><b>Catatan:</b> ulasan perlu disetujui admin dulu sebelum tampil, untuk menghindari spam. Pakai nama samaran dan jangan tulis nomor WhatsApp atau data pribadi.</div>
  <form id="rvForm" class="po" novalidate>
   <input class="po-in" id="rvName" maxlength="30" placeholder="Nama samaran (misalnya: Udin TikTokers)" autocomplete="off" aria-label="Nama samaran">
   <input id="rvWeb" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;opacity:0">
@@ -1338,11 +1378,19 @@ document.addEventListener("click",e=>{if(!calm&&navigator.vibrate&&e.target.clos
  for(var i=1;i<=5;i++){var b=document.createElement("button");b.type="button";b.textContent="★";b.dataset.v=i;b.setAttribute("aria-label",i+" bintang");pick.appendChild(b);}
  pick.addEventListener("click",function(e){var t=e.target.closest("button");if(!t)return;rating=+t.dataset.v;[].forEach.call(pick.children,function(x){x.classList.toggle("on",+x.dataset.v<=rating)});});
  var stars=function(n){return "★★★★★".slice(0,n)+"☆☆☆☆☆".slice(0,5-n)};
+ var ago=function(d){var t=(Date.now()-new Date(d))/1000;if(t<3600)return "Baru saja";if(t<86400)return Math.floor(t/3600)+" jam lalu";if(t<2592000)return Math.floor(t/86400)+" hari lalu";return new Date(d).toLocaleDateString("id-ID",{day:"numeric",month:"short",year:"numeric"})};
+ var lb=document.createElement("div");lb.className="rv-light";lb.innerHTML='<img alt="Gambar ulasan"><button type="button">Tutup</button>';document.body.appendChild(lb);
+ q("#rvList").addEventListener("click",function(e){var b=e.target.closest(".rv-imgbtn");if(b){lb.querySelector("img").src=b.dataset.src;lb.classList.add("show");}});
+ lb.addEventListener("click",function(){lb.classList.remove("show")});
+ document.addEventListener("keydown",function(e){if(e.key==="Escape"&&lb.classList.contains("show")){e.stopImmediatePropagation();lb.classList.remove("show");}},true);
  function loadReviews(){
   fetch("/api/reviews").then(function(r){return r.json()}).then(function(d){
    if(!d.reviews)throw 0;
-   q("#rvSummary").textContent=d.count?("★ "+String(d.average).replace(".",",")+" dari "+d.count+" ulasan"):"Belum ada ulasan. Jadilah yang pertama menulis ulasan.";
-   q("#rvList").innerHTML=d.reviews.map(function(x){return '<article class="rv-card"><span class="rv-stars" aria-label="'+x.rating+' bintang">'+stars(x.rating)+'</span>'+(x.comment?'<p class="rv-text">'+esc(x.comment)+'</p>':'')+(x.image?'<img class="rv-img" loading="lazy" alt="Foto dari pembeli" src="'+esc(x.image)+'">':'')+'<span class="rv-meta">'+esc(x.name)+'</span></article>'}).join("");
+   var avg=d.count?String(d.average.toFixed(1)).replace(".",","):"–";
+   q("#rvAvg").textContent=avg;q("#rvAvgStars").textContent=d.count?stars(Math.round(d.average)):"☆☆☆☆☆";
+   q("#rvCount").textContent=d.count+" ulasan";
+   q("#rvSummary").textContent=d.count?"Cerita dari pembeli PINZ STORE.":"Belum ada ulasan. Jadilah yang pertama.";
+   q("#rvList").innerHTML=d.reviews.length?d.reviews.map(function(x){return '<article class="rv-card"><header class="rv-who"><span class="rv-av" aria-hidden="true">'+esc((x.name||"?").trim().charAt(0).toUpperCase())+'</span><div><b>'+esc(x.name)+'</b><small>'+ago(x.date)+'</small></div><span class="rv-stars" aria-label="'+x.rating+' bintang">'+stars(x.rating)+'</span></header>'+(x.comment?'<p class="rv-text">'+esc(x.comment)+'</p>':'')+(x.image?'<button type="button" class="rv-imgbtn" data-src="'+esc(x.image)+'" aria-label="Perbesar gambar"><img class="rv-img" loading="lazy" alt="Foto dari pembeli" src="'+esc(x.image)+'"></button>':'')+(x.product?'<span class="rv-tag">'+esc(x.product)+'</span>':'')+'</article>'}).join(""):'<div class="rv-empty"><b>☆</b>Belum ada ulasan. Selesaikan pesananmu lalu tulis pengalamanmu di sini.</div>';
   }).catch(function(){q("#rvSummary").textContent="Ulasan belum bisa dimuat.";});
  }
  loadReviews();
