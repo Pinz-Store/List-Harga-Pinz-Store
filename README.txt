@@ -1,7 +1,7 @@
 🛒 PINZ STORE
 
 Your Digital Needs, Made Simple.
-
+ 
 Selamat datang di PINZ STORE, tempat untuk memenuhi kebutuhan layanan digital dengan proses pemesanan yang praktis dan mudah.
 
 Kami berkomitmen memberikan pengalaman berbelanja yang nyaman, transparan, dan terpercaya.
