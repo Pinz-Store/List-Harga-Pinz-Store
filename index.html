@@ -6,12 +6,12 @@
 <meta name="theme-color" id="themeColor" content="#ededee">
 <script>(function(){var d=document.documentElement;d.classList.add("js");var t;try{t=localStorage.getItem("theme")}catch(e){}if(!t)t=matchMedia("(prefers-color-scheme:dark)").matches?"dark":"light";d.dataset.theme=t})()</script>
 <meta name="description" content="Pinz Store — pricelist suntik sosmed, APK premium, GGMP, dan Drag Headshot Free Fire. Order mudah via WhatsApp.">
-<title>PINZ STORE — Your Trusted Digital Store</title>
+<title>PINZ STORE — Toko Digital</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2064%2064'%3E%3Crect%20width='64'%20height='64'%20rx='14'%20fill='%23171717'/%3E%3Ctext%20x='32'%20y='45'%20font-size='36'%20font-weight='700'%20text-anchor='middle'%20fill='%23fff'%20font-family='Arial%2Csans-serif'%3EP%3C/text%3E%3C/svg%3E">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="id_ID">
 <meta property="og:site_name" content="PINZ STORE">
-<meta property="og:title" content="PINZ STORE — Your Trusted Digital Store">
+<meta property="og:title" content="PINZ STORE — Toko Digital">
 <meta property="og:description" content="Pricelist layanan sosial media, APK premium, dan produk digital. Order mudah via WhatsApp.">
 <meta name="twitter:card" content="summary">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -424,6 +424,36 @@ html.vt-fade::view-transition-old(root),html.vt-fade::view-transition-new(root){
  *,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
  .deck{transform:rotateX(14deg) rotateY(-20deg)}
 }
+.modal.wide{width:min(520px,100%)}
+.po{display:grid;gap:12px;margin:14px 0 4px;text-align:left}
+.po-fields,#payStep{display:grid;gap:12px}
+#payStep[hidden]{display:none}
+.po-card{position:relative;padding:16px 16px 16px 56px;border:1px solid var(--line);border-radius:18px;background:var(--panel)}
+.po-card.plain{padding:16px}
+.po-n{position:absolute;left:16px;top:15px;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:var(--ink);color:var(--on-ink);font:700 13px var(--display)}
+.po-card h4{margin:2px 0 10px;font:600 15px var(--display);letter-spacing:-.01em}
+.po-in{display:block;width:100%;min-height:48px;padding:12px 14px;margin-bottom:10px;border:1px solid var(--line-strong);border-radius:12px;background:var(--solid);color:var(--text);font-size:16px}
+.po-in:last-child{margin-bottom:0}
+.po-in:focus{outline:2px solid var(--ink);outline-offset:1px}
+.po-hint{display:block;margin-top:8px;font-size:12.5px;color:var(--muted)}
+.po-agree{display:flex;gap:10px;align-items:flex-start;font-size:13px;color:var(--muted);line-height:1.5}
+.po-agree input{flex:none;width:22px;height:22px;margin:0;accent-color:var(--ink)}
+.po-agree a{color:var(--text);text-decoration:underline}
+.po-sum{margin:0;display:grid;gap:8px;font-size:14px}
+.po-sum div{display:flex;justify-content:space-between;gap:12px}
+.po-sum dt{color:var(--muted)}.po-sum dd{margin:0;text-align:right;overflow-wrap:anywhere}
+.po-sum .tot{margin-top:6px;padding-top:12px;border-top:1px dashed var(--line-strong);align-items:baseline}
+.po-sum .tot dd{font:700 24px var(--display);letter-spacing:-.02em}
+.po-qr{display:block;width:100%;max-width:340px;margin:0 auto;border-radius:14px;background:#fff}
+.po-drop{display:grid;place-items:center;min-height:84px;padding:14px;border:1.5px dashed var(--line-strong);border-radius:14px;text-align:center;font-size:14px;color:var(--muted);cursor:pointer}
+.po-file{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
+.po-prev{display:block;max-width:100%;max-height:280px;margin:12px auto 0;border-radius:12px}
+.po-ghost{width:100%;min-height:44px;margin-top:10px;border:1px solid var(--line-strong);border-radius:999px;background:transparent;color:var(--text);font-size:13px;font-weight:600}
+.po-submit{width:100%;min-height:52px;font-size:15px}
+.legal-body h4{margin:18px 0 6px;font:600 15px var(--display)}
+.legal-body p,.legal-body li{font-size:13.5px;color:var(--muted);margin:0 0 6px}
+.legal-body ul{margin:0;padding-left:18px}
+#legalModal{z-index:110}
 </style>
 </head>
 <body>
@@ -518,10 +548,10 @@ html.vt-fade::view-transition-old(root),html.vt-fade::view-transition-new(root){
    <section class="view" id="view-tiktok">
     <div class="view-head"><div><h3 class="view-title">TikTok</h3><p class="view-desc"><i class="px" data-px="bell" aria-hidden="true"></i> List Harga Suntik Tiktok <i class="px" data-px="bell" aria-hidden="true"></i></p></div><button class="back-btn" data-back>← Kembali</button></div>
     <div class="price-columns">
-     <div class="price-panel"><h3>Suntik Likes TikTok <i class="px" data-px="flag" aria-hidden="true"></i></h3><p class="panel-note">Aman dari risiko drop*</p><div class="price-list" id="likesList"></div><div class="custom-line"><span>Custom jumlah? Chat Admin!</span><button class="custom-btn" data-custom>Chat admin</button></div></div>
+     <div class="price-panel"><h3>Suntik Likes TikTok <i class="px" data-px="flag" aria-hidden="true"></i></h3><p class="panel-note">Risiko drop lebih rendah*</p><div class="price-list" id="likesList"></div><div class="custom-line"><span>Custom jumlah? Chat Admin!</span><button class="custom-btn" data-custom>Chat admin</button></div></div>
      <div class="price-panel"><h3>Suntik Likes TikTok Murah</h3><p class="panel-note">Pilihan likes dengan harga lebih terjangkau</p><div class="price-list" id="likesCheapList"></div><div class="custom-line"><span>Custom jumlah? Chat Admin!</span><button class="custom-btn" data-custom>Chat admin</button></div></div>
      <div class="price-panel"><h3>Suntik Views TikTok</h3><p class="panel-note">Daftar harga views</p><div class="price-list" id="viewsList"></div><div class="custom-line"><span>Custom? Chat Admin!</span><button class="custom-btn" data-custom>Chat admin</button></div></div>
-     <div class="price-panel"><h3>Suntik Followers TikTok <i class="px" data-px="flag" aria-hidden="true"></i></h3><p class="panel-note">Aman dari risiko drop*</p><div class="price-list" id="followersList"></div><div class="custom-line"><span>Custom jumlah? Chat Admin!</span><button class="custom-btn" data-custom>Chat admin</button></div></div>
+     <div class="price-panel"><h3>Suntik Followers TikTok <i class="px" data-px="flag" aria-hidden="true"></i></h3><p class="panel-note">Risiko drop lebih rendah*</p><div class="price-list" id="followersList"></div><div class="custom-line"><span>Custom jumlah? Chat Admin!</span><button class="custom-btn" data-custom>Chat admin</button></div></div>
      <div class="price-panel"><h3>Suntik Followers TikTok Murah <i class="px" data-px="globe" aria-hidden="true"></i></h3><p class="panel-note">Berisiko drop*</p><div class="price-list" id="followersCheapList"></div><div class="custom-line"><span>Custom jumlah? Chat Admin!</span><button class="custom-btn" data-custom>Chat admin</button></div></div>
      <div class="price-panel"><h3>Custom order</h3><p class="panel-note">Melayani custom:</p><div class="price-list">
       <div class="price-row"><span class="item-name">Suntik Shares</span></div><div class="price-row"><span class="item-name">Suntik Saves</span></div><div class="price-row"><span class="item-name">Comment Custom Indonesia</span></div><div class="price-row"><span class="item-name">Comment Random Indonesia</span></div>
@@ -585,7 +615,7 @@ html.vt-fade::view-transition-old(root),html.vt-fade::view-transition-new(root){
 <footer>
  <div class="container">
   <div class="footer-word" aria-hidden="true">PINZ STORE</div>
-  <div class="footer-inner"><span class="footer-brand">PINZ STORE</span><span>© 2026 Pinz Store. All Rights Reserved.</span><span>Your Trusted Digital Store</span></div>
+  <div class="footer-inner"><span class="footer-brand">PINZ STORE</span><span>© 2026 Pinz Store. All Rights Reserved.</span><a href="#" data-legal>Syarat · Privasi · Refund</a></div>
  </div>
 </footer>
 
@@ -594,6 +624,17 @@ html.vt-fade::view-transition-old(root),html.vt-fade::view-transition-new(root){
 <button class="back-top" id="backTop" aria-label="Kembali ke atas">↑</button>
 <button class="floating-wa" id="floatingWa" aria-label="Chat WhatsApp admin" title="Chat WhatsApp admin"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 11.5a8.5 8.5 0 0 1-12.4 7.5L3.5 20.5l1.5-4.4A8.5 8.5 0 1 1 20.5 11.5z"/><path d="M9.6 9c.3 2.1 2.4 4.2 4.6 4.7l1.1-1.1-1.7-1-.8.7c-.8-.3-1.6-1.1-1.9-1.9l.7-.8-1-1.7z"/></svg></button>
 
+<div class="modal-backdrop" id="legalModal"><div class="modal" role="dialog" aria-modal="true" aria-labelledby="legalTitle">
+ <h3 id="legalTitle">Syarat, Privasi, dan Refund</h3>
+ <div class="legal-body">
+  <h4>Tentang kami</h4><p>PINZ STORE adalah toko digital yang menjual layanan media sosial dan produk digital. Pembayaran QRIS atas nama merchant PINZ MARKET. Kontak admin lewat WhatsApp: Admin Utama +62 838-7840-5573, Admin Kedua +62 859-2462-4105.</p>
+  <h4>Syarat layanan</h4><ul><li>Pembeli wajib mengisi link atau ID tujuan dengan benar, dan akun harus publik.</li><li>Pesanan diproses setelah admin memverifikasi pembayaran. Nominal transfer harus sesuai total.</li><li>Hasil layanan tidak dijamin. Jumlah followers, likes, atau views bisa berkurang (drop) sewaktu-waktu.</li><li>Layanan media sosial bisa melanggar aturan platform. Risiko tindakan platform terhadap akun menjadi tanggung jawab pembeli.</li></ul>
+  <h4>Kebijakan refund</h4><ul><li>Jika pesanan gagal atau tidak bisa diproses, dana dikembalikan atau diganti layanan lain sesuai kesepakatan dengan admin.</li><li>Pesanan yang sudah berjalan tidak bisa dibatalkan.</li><li>Kesalahan link atau ID dari pembeli tidak bisa di-refund.</li><li>Jika pembayaran ditolak karena nominal atau bukti tidak sesuai, hubungi admin.</li></ul>
+  <h4>Kebijakan privasi</h4><p>Kami menyimpan nama, nomor WhatsApp, link tujuan, jumlah pesanan, dan bukti pembayaran untuk memproses dan memverifikasi pesanan serta menghubungi pembeli. Bukti pembayaran disimpan privat dan hanya bisa dilihat admin. Data tidak dijual. Data diproses oleh penyedia infrastruktur kami (Supabase dan Vercel).</p>
+  <h4>Hapus data</h4><p>Chat admin untuk hapus data pesanan dan bukti pembayaranmu.</p>
+ </div>
+ <button class="close-modal" id="legalClose" type="button">Tutup</button>
+</div></div>
 <div class="modal-backdrop" id="adminModal">
  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle" aria-describedby="modalDescription">
   <h3 id="modalTitle">Pilih admin</h3><p id="modalDescription">Pilih admin Pinz Store untuk melanjutkan pesanan melalui WhatsApp.</p><div id="orderFormWrap"></div>
@@ -802,30 +843,48 @@ function openOrder(name,price,category){
  if(!CATALOG.some(c=>c.category===category&&c.filter==="suntik")){
   $("#modalTitle").textContent="Pilih admin";
   $("#modalDescription").textContent=`Order: ${name} — ${price}. Pilih admin untuk melanjutkan ke WhatsApp.`;
+  $("#adminModal .modal").classList.remove("wide");
   openModal();
   return;
  }
  $("#modalTitle").textContent="Data pesanan";
- $("#modalDescription").textContent=`Produk: ${name} · ${price}. Isi data berikut, lalu bayar lewat QRIS.`;
+ $("#modalDescription").textContent=`Langkah 1 dari 2 · ${name} · ${price}`;
  const wrap=$("#orderFormWrap");
- wrap.innerHTML=`<form id="pinzOrderForm" style="display:grid;gap:10px;margin:16px 0;text-align:left">
- <div id="orderFields" style="display:grid;gap:10px">
- <label>Nama pembeli<input name="customer_name" required maxlength="80" autocomplete="name" placeholder="Nama kamu" style="display:block;width:100%;padding:12px;margin-top:5px;border:1px solid #8885;border-radius:10px;background:var(--surface,transparent);color:inherit"></label>
- <label>Nomor WhatsApp<input name="whatsapp" required maxlength="20" inputmode="tel" placeholder="08xxxxxxxxxx" style="display:block;width:100%;padding:12px;margin-top:5px;border:1px solid #8885;border-radius:10px;background:var(--surface,transparent);color:inherit"></label>
- <label>Link / ID tujuan<input name="target_url" required maxlength="500" placeholder="Link profil atau ID akun" style="display:block;width:100%;padding:12px;margin-top:5px;border:1px solid #8885;border-radius:10px;background:var(--surface,transparent);color:inherit"></label>
- <label>Jumlah<input name="quantity" type="number" min="1" max="1000000" value="1" required style="display:block;width:100%;padding:12px;margin-top:5px;border:1px solid #8885;border-radius:10px;background:var(--surface,transparent);color:inherit"></label>
- </div><div id="payStep" hidden style="display:grid;gap:10px">
- <p style="margin:0">Total bayar (masukkan nominal ini persis):<br><strong id="payTotal" style="font-size:24px;color:var(--text)"></strong></p>
- <img id="qrisImg" src="/qris.jpg" alt="QRIS PINZ MARKET" style="width:100%;height:auto;border-radius:12px;background:#fff">
- <label>Bukti pembayaran (JPG/PNG/WEBP, maks. 5 MB)<input id="proofInput" type="file" accept="image/jpeg,image/png,image/webp" style="display:block;width:100%;margin-top:6px"></label>
- <img id="proofPreview" alt="Preview bukti pembayaran" hidden style="max-width:100%;max-height:260px;margin:auto;border-radius:12px">
- <button class="custom-btn" type="button" id="proofRemove" hidden>Hapus gambar</button>
- <button class="custom-btn" type="button" id="payBack">← Ubah data</button></div>
- <button class="primary-btn" type="submit" id="submitPinzOrder">Lanjut ke pembayaran</button><p id="orderFormStatus" role="status" style="font-size:12px"></p></form>`;
+ wrap.innerHTML=`<form id="pinzOrderForm" class="po">
+ <div id="orderFields" class="po-fields">
+  <section class="po-card"><span class="po-n">1</span><h4>Data pembeli</h4>
+   <input class="po-in" name="customer_name" required maxlength="80" autocomplete="name" placeholder="Nama kamu" aria-label="Nama pembeli">
+   <input class="po-in" name="whatsapp" required maxlength="20" inputmode="tel" autocomplete="tel" placeholder="Nomor WhatsApp (08xxxxxxxxxx)" aria-label="Nomor WhatsApp"></section>
+  <section class="po-card"><span class="po-n">2</span><h4>Link / ID tujuan</h4>
+   <input class="po-in" name="target_url" required maxlength="500" placeholder="Link profil, link video, atau ID akun" aria-label="Link atau ID tujuan">
+   <small class="po-hint">Pastikan akun publik (tidak diprivate) dan link benar.</small></section>
+  <section class="po-card"><span class="po-n">3</span><h4>Jumlah</h4>
+   <input class="po-in" name="quantity" type="number" min="1" max="1000000" value="1" required inputmode="numeric" aria-label="Jumlah">
+   <small class="po-hint" id="estTotal"></small></section>
+  <label class="po-agree"><input type="checkbox" id="agree" required><span>Saya setuju dengan <a href="#" data-legal>Syarat Layanan dan Kebijakan Privasi</a>.</span></label>
+ </div>
+ <div id="payStep" hidden>
+  <section class="po-card plain"><h4>Rincian pembayaran</h4>
+   <dl class="po-sum"><div><dt>Produk</dt><dd id="sumProduct"></dd></div><div><dt>Harga satuan</dt><dd id="sumUnit"></dd></div><div><dt>Jumlah</dt><dd id="sumQty"></dd></div><div class="tot"><dt>Total bayar</dt><dd id="payTotal"></dd></div></dl>
+   <small class="po-hint">QRIS ini statis. Masukkan nominal total persis seperti di atas.</small></section>
+  <section class="po-card plain"><h4>Scan QRIS</h4>
+   <img id="qrisImg" class="po-qr" src="/qris.jpg" alt="QRIS PINZ MARKET">
+   <small class="po-hint" style="text-align:center">Merchant: PINZ MARKET. Bisa dibayar lewat e-wallet atau m-banking apa pun.</small></section>
+  <section class="po-card plain"><h4>Unggah bukti pembayaran</h4>
+   <label class="po-drop" for="proofInput">Ketuk untuk pilih gambar (JPG, PNG, WEBP, maks. 5 MB)</label>
+   <input class="po-file" id="proofInput" type="file" accept="image/jpeg,image/png,image/webp">
+   <img id="proofPreview" class="po-prev" alt="Preview bukti pembayaran" hidden>
+   <button class="po-ghost" type="button" id="proofRemove" hidden>Hapus gambar</button></section>
+  <button class="po-ghost" type="button" id="payBack">← Ubah data pesanan</button>
+ </div>
+ <button class="primary-btn po-submit" type="submit" id="submitPinzOrder">Lanjut ke pembayaran</button><p id="orderFormStatus" role="status" style="font-size:12.5px;margin:0"></p></form>`;
  $$("#adminModal .admin-choice").forEach(b=>b.hidden=true);
  $("#closeModal").textContent="Batal";
  openModal();
  $("#pinzOrderForm").addEventListener("submit",submitPinzOrder);
+ $("#adminModal .modal").classList.add("wide");
+ const est=()=>{$("#estTotal").textContent="Estimasi total: "+rupiah(orderTotal());};
+ $("#pinzOrderForm").elements.quantity.addEventListener("input",est);est();
  $("#proofInput").addEventListener("change",pickProof);
  $("#proofRemove").addEventListener("click",()=>{$("#proofInput").value="";pickProof();});
  $("#payBack").addEventListener("click",()=>showPayStep(false));
@@ -838,7 +897,12 @@ function showPayStep(on){
  $("#payStep").hidden=!on;$("#payStep").style.display=on?"grid":"none";
  $("#submitPinzOrder").textContent=on?"Konfirmasi pembayaran":"Lanjut ke pembayaran";
  $("#orderFormStatus").textContent="";
- if(on){$("#payTotal").textContent=rupiah(orderTotal());const q=$("#qrisImg");if(q.dataset.failed){delete q.dataset.failed;q.src="/qris.jpg?"+Date.now();}}
+ $("#modalTitle").textContent=on?"Pembayaran":"Data pesanan";
+ $("#modalDescription").textContent=on?"Langkah 2 dari 2 · bayar lewat QRIS lalu unggah bukti.":`Langkah 1 dari 2 · ${pendingOrder.name} · ${pendingOrder.price}`;
+ $("#adminModal .modal").scrollTop=0;
+ if(on){const qty=Number($("#pinzOrderForm").elements.quantity.value);
+  $("#sumProduct").textContent=pendingOrder.name;$("#sumUnit").textContent=rupiah(Number(pendingOrder.price.replace(/\D/g,"")));$("#sumQty").textContent=qty.toLocaleString("id-ID");
+  $("#payTotal").textContent=rupiah(orderTotal());const q=$("#qrisImg");if(q.dataset.failed){delete q.dataset.failed;q.src="/qris.jpg?"+Date.now();}}
 }
 function pickProof(){
  const input=$("#proofInput"),img=$("#proofPreview"),status=$("#orderFormStatus");
@@ -1214,6 +1278,18 @@ document.addEventListener("pointerdown",e=>{
 document.addEventListener("pointerup",releasePress);
 document.addEventListener("pointercancel",releasePress);
 document.addEventListener("click",e=>{if(!calm&&navigator.vibrate&&e.target.closest(PRESS))navigator.vibrate(8);});
+</script>
+<script>
+(function(){
+ var m=document.getElementById("legalModal");
+ document.addEventListener("click",function(e){
+  if(e.target.closest("[data-legal]")){e.preventDefault();m.classList.add("show");m.querySelector(".modal").scrollTop=0;}
+  else if(e.target.closest("#legalClose")||e.target===m)m.classList.remove("show");
+ });
+ document.addEventListener("keydown",function(e){
+  if(e.key==="Escape"&&m.classList.contains("show")){e.stopImmediatePropagation();m.classList.remove("show");}
+ },true);
+})();
 </script>
 </body>
 </html>
