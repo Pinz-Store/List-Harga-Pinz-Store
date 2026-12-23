@@ -648,10 +648,10 @@ html.vt-fade::view-transition-old(root),html.vt-fade::view-transition-new(root){
 
 <div class="modal-backdrop" id="rvModal"><div class="modal" role="dialog" aria-modal="true" aria-labelledby="rvFormTitle">
  <h3 id="rvFormTitle">Tulis ulasan</h3>
- <p class="rv-meta">Hanya untuk pesanan yang sudah selesai. Isi kode pesanan dan nomor WhatsApp yang dipakai saat memesan.</p>
+ <p class="rv-meta">Ulasanmu tampil setelah disetujui admin. Pakai nama samaran, jangan tulis nomor WhatsApp atau data pribadi.</p>
  <form id="rvForm" class="po" novalidate>
-  <input class="po-in" id="rvCode" maxlength="40" placeholder="Kode pesanan (PZ-...)" autocomplete="off" aria-label="Kode pesanan">
-  <input class="po-in" id="rvWa" maxlength="20" inputmode="tel" placeholder="Nomor WhatsApp" aria-label="Nomor WhatsApp">
+  <input class="po-in" id="rvName" maxlength="30" placeholder="Nama samaran (misalnya: Udin TikTokers)" autocomplete="off" aria-label="Nama samaran">
+  <input id="rvWeb" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;opacity:0">
   <div class="rv-pick" id="rvPick" role="radiogroup" aria-label="Bintang"></div>
   <textarea class="po-in" id="rvComment" maxlength="500" rows="4" placeholder="Ceritakan pengalamanmu (opsional)" aria-label="Komentar"></textarea>
   <label class="po-drop" for="rvFile">Lampirkan gambar (opsional, JPG/PNG/WEBP, maks. 5 MB)</label>
@@ -1341,8 +1341,8 @@ document.addEventListener("click",e=>{if(!calm&&navigator.vibrate&&e.target.clos
  function loadReviews(){
   fetch("/api/reviews").then(function(r){return r.json()}).then(function(d){
    if(!d.reviews)throw 0;
-   q("#rvSummary").textContent=d.count?("★ "+String(d.average).replace(".",",")+" dari "+d.count+" ulasan pembeli terverifikasi"):"Belum ada ulasan. Jadilah yang pertama setelah pesananmu selesai.";
-   q("#rvList").innerHTML=d.reviews.map(function(x){return '<article class="rv-card"><span class="rv-stars" aria-label="'+x.rating+' bintang">'+stars(x.rating)+'</span>'+(x.comment?'<p class="rv-text">'+esc(x.comment)+'</p>':'')+(x.image?'<img class="rv-img" loading="lazy" alt="Foto dari pembeli" src="'+esc(x.image)+'">':'')+'<span class="rv-meta">'+esc(x.name)+' · '+esc(x.product||"")+' · Pembeli terverifikasi</span></article>'}).join("");
+   q("#rvSummary").textContent=d.count?("★ "+String(d.average).replace(".",",")+" dari "+d.count+" ulasan"):"Belum ada ulasan. Jadilah yang pertama menulis ulasan.";
+   q("#rvList").innerHTML=d.reviews.map(function(x){return '<article class="rv-card"><span class="rv-stars" aria-label="'+x.rating+' bintang">'+stars(x.rating)+'</span>'+(x.comment?'<p class="rv-text">'+esc(x.comment)+'</p>':'')+(x.image?'<img class="rv-img" loading="lazy" alt="Foto dari pembeli" src="'+esc(x.image)+'">':'')+'<span class="rv-meta">'+esc(x.name)+'</span></article>'}).join("");
   }).catch(function(){q("#rvSummary").textContent="Ulasan belum bisa dimuat.";});
  }
  loadReviews();
@@ -1364,11 +1364,11 @@ document.addEventListener("click",e=>{if(!calm&&navigator.vibrate&&e.target.clos
  q("#rvForm").addEventListener("submit",function(e){
   e.preventDefault();
   var btn=q("#rvSubmit"),f=file.files[0];
-  if(!q("#rvCode").value.trim()||!q("#rvWa").value.trim()){st.textContent="Isi kode pesanan dan nomor WhatsApp.";return;}
+  if(q("#rvName").value.trim().length<2){st.textContent="Isi nama samaran (minimal 2 huruf).";return;}
   if(!rating){st.textContent="Pilih jumlah bintang.";return;}
   btn.disabled=true;btn.textContent="Mengirim...";st.textContent="";
   var up=f?post("/api/review-upload-url",{type:f.type,size:f.size}).then(function(u){return fetch(u.upload_url,{method:"PUT",headers:{"Content-Type":f.type},body:f}).then(function(p){if(!p.ok)throw new Error("Upload gambar gagal. Coba lagi.");return u.path})}):Promise.resolve(null);
-  up.then(function(path){return post("/api/reviews",{order_code:q("#rvCode").value,whatsapp:q("#rvWa").value,rating:rating,comment:q("#rvComment").value,image_path:path})})
+  up.then(function(path){return post("/api/reviews",{name:q("#rvName").value,website:q("#rvWeb").value,rating:rating,comment:q("#rvComment").value,image_path:path})})
    .then(function(){q("#rvForm").reset();rating=0;[].forEach.call(pick.children,function(x){x.classList.remove("on")});file.value="";pickFile();m.classList.remove("show");if(typeof showToast==="function")showToast("Terima kasih! Ulasanmu menunggu persetujuan admin.");})
    .catch(function(err){st.textContent=err.message;})
    .then(function(){btn.disabled=false;btn.textContent="Kirim ulasan";});
