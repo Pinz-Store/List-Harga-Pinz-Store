@@ -454,6 +454,20 @@ html.vt-fade::view-transition-old(root),html.vt-fade::view-transition-new(root){
 .legal-body p,.legal-body li{font-size:13.5px;color:var(--muted);margin:0 0 6px}
 .legal-body ul{margin:0;padding-left:18px}
 #legalModal{z-index:110}
+.rv-head{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap;margin-bottom:18px}
+.rv-head h2{margin:0;font:600 clamp(24px,4vw,34px) var(--display);letter-spacing:-.02em}
+.rv-sum{margin:6px 0 0;color:var(--muted);font-size:14px}
+.rv-write{width:auto;padding:0 20px;margin:0}
+.rv-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px}
+.rv-card{padding:16px;border:1px solid var(--line);border-radius:18px;background:var(--panel);display:grid;gap:8px;align-content:start}
+.rv-stars{color:#f5c542;letter-spacing:2px;font-size:15px}
+.rv-meta{font-size:12px;color:var(--muted)}
+.rv-text{margin:0;font-size:14px;overflow-wrap:anywhere}
+.rv-img{width:100%;max-height:200px;object-fit:cover;border-radius:12px}
+.rv-pick{display:flex;gap:6px;margin-bottom:10px}
+.rv-pick button{flex:1;min-height:46px;font-size:22px;border:1px solid var(--line-strong);border-radius:12px;background:transparent;color:var(--muted)}
+.rv-pick button.on{color:#f5c542;border-color:#f5c542}
+#rvModal{z-index:110}
 </style>
 </head>
 <body>
@@ -579,6 +593,14 @@ html.vt-fade::view-transition-old(root),html.vt-fade::view-transition-new(root){
 </section>
 
 <!-- ================= KOMUNITAS ================= -->
+<section class="section" id="ulasan" aria-labelledby="rvTitle">
+ <div class="container">
+  <div class="rv-head"><div><h2 id="rvTitle">Ulasan pembeli</h2><p class="rv-sum" id="rvSummary">Memuat ulasan...</p></div>
+  <button type="button" class="primary-btn rv-write" id="rvOpen">Tulis ulasan</button></div>
+  <div class="rv-list" id="rvList"></div>
+ </div>
+</section>
+
 <section class="section" id="community">
  <div class="container">
   <div class="section-heading reveal"><div><span class="eyebrow">02 — Komunitas</span><h2>Komunitas &amp; update resmi</h2><p class="section-sub">Ikuti akun resmi kami untuk info terbaru.</p></div></div>
@@ -623,6 +645,24 @@ html.vt-fade::view-transition-old(root),html.vt-fade::view-transition-new(root){
 
 <button class="back-top" id="backTop" aria-label="Kembali ke atas">↑</button>
 <button class="floating-wa" id="floatingWa" aria-label="Chat WhatsApp admin" title="Chat WhatsApp admin"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 11.5a8.5 8.5 0 0 1-12.4 7.5L3.5 20.5l1.5-4.4A8.5 8.5 0 1 1 20.5 11.5z"/><path d="M9.6 9c.3 2.1 2.4 4.2 4.6 4.7l1.1-1.1-1.7-1-.8.7c-.8-.3-1.6-1.1-1.9-1.9l.7-.8-1-1.7z"/></svg></button>
+
+<div class="modal-backdrop" id="rvModal"><div class="modal" role="dialog" aria-modal="true" aria-labelledby="rvFormTitle">
+ <h3 id="rvFormTitle">Tulis ulasan</h3>
+ <p class="rv-meta">Hanya untuk pesanan yang sudah selesai. Isi kode pesanan dan nomor WhatsApp yang dipakai saat memesan.</p>
+ <form id="rvForm" class="po" novalidate>
+  <input class="po-in" id="rvCode" maxlength="40" placeholder="Kode pesanan (PZ-...)" autocomplete="off" aria-label="Kode pesanan">
+  <input class="po-in" id="rvWa" maxlength="20" inputmode="tel" placeholder="Nomor WhatsApp" aria-label="Nomor WhatsApp">
+  <div class="rv-pick" id="rvPick" role="radiogroup" aria-label="Bintang"></div>
+  <textarea class="po-in" id="rvComment" maxlength="500" rows="4" placeholder="Ceritakan pengalamanmu (opsional)" aria-label="Komentar"></textarea>
+  <label class="po-drop" for="rvFile">Lampirkan gambar (opsional, JPG/PNG/WEBP, maks. 5 MB)</label>
+  <input class="po-file" id="rvFile" type="file" accept="image/jpeg,image/png,image/webp">
+  <img id="rvPrev" class="po-prev" alt="Preview gambar ulasan" hidden>
+  <button class="po-ghost" type="button" id="rvRemove" hidden>Hapus gambar</button>
+  <button class="primary-btn po-submit" type="submit" id="rvSubmit">Kirim ulasan</button>
+  <p id="rvStatus" role="status" style="font-size:12.5px;margin:0"></p>
+ </form>
+ <button class="close-modal" id="rvClose" type="button">Tutup</button>
+</div></div>
 
 <div class="modal-backdrop" id="legalModal"><div class="modal" role="dialog" aria-modal="true" aria-labelledby="legalTitle">
  <h3 id="legalTitle">Syarat, Privasi, dan Refund</h3>
@@ -1289,6 +1329,50 @@ document.addEventListener("click",e=>{if(!calm&&navigator.vibrate&&e.target.clos
  document.addEventListener("keydown",function(e){
   if(e.key==="Escape"&&m.classList.contains("show")){e.stopImmediatePropagation();m.classList.remove("show");}
  },true);
+})();
+</script>
+<script>
+(function(){
+ var q=function(x){return document.querySelector(x)},m=q("#rvModal"),rating=0,esc=function(t){var d=document.createElement("div");d.textContent=t==null?"":t;return d.innerHTML};
+ var pick=q("#rvPick");
+ for(var i=1;i<=5;i++){var b=document.createElement("button");b.type="button";b.textContent="★";b.dataset.v=i;b.setAttribute("aria-label",i+" bintang");pick.appendChild(b);}
+ pick.addEventListener("click",function(e){var t=e.target.closest("button");if(!t)return;rating=+t.dataset.v;[].forEach.call(pick.children,function(x){x.classList.toggle("on",+x.dataset.v<=rating)});});
+ var stars=function(n){return "★★★★★".slice(0,n)+"☆☆☆☆☆".slice(0,5-n)};
+ function loadReviews(){
+  fetch("/api/reviews").then(function(r){return r.json()}).then(function(d){
+   if(!d.reviews)throw 0;
+   q("#rvSummary").textContent=d.count?("★ "+String(d.average).replace(".",",")+" dari "+d.count+" ulasan pembeli terverifikasi"):"Belum ada ulasan. Jadilah yang pertama setelah pesananmu selesai.";
+   q("#rvList").innerHTML=d.reviews.map(function(x){return '<article class="rv-card"><span class="rv-stars" aria-label="'+x.rating+' bintang">'+stars(x.rating)+'</span>'+(x.comment?'<p class="rv-text">'+esc(x.comment)+'</p>':'')+(x.image?'<img class="rv-img" loading="lazy" alt="Foto dari pembeli" src="'+esc(x.image)+'">':'')+'<span class="rv-meta">'+esc(x.name)+' · '+esc(x.product||"")+' · Pembeli terverifikasi</span></article>'}).join("");
+  }).catch(function(){q("#rvSummary").textContent="Ulasan belum bisa dimuat.";});
+ }
+ loadReviews();
+ var file=q("#rvFile"),prev=q("#rvPrev"),st=q("#rvStatus");
+ function pickFile(){
+  var f=file.files[0];st.textContent="";
+  if(f&&(["image/jpeg","image/png","image/webp"].indexOf(f.type)<0||f.size>5*1024*1024)){st.textContent=f.size>5*1024*1024?"File terlalu besar (maks. 5 MB).":"Format tidak didukung.";file.value="";f=null;}
+  if(prev.src)URL.revokeObjectURL(prev.src);
+  if(f)prev.src=URL.createObjectURL(f);else prev.removeAttribute("src");
+  prev.hidden=q("#rvRemove").hidden=!f;
+ }
+ file.addEventListener("change",pickFile);
+ q("#rvRemove").addEventListener("click",function(){file.value="";pickFile();});
+ q("#rvOpen").addEventListener("click",function(){m.classList.add("show");m.querySelector(".modal").scrollTop=0;});
+ q("#rvClose").addEventListener("click",function(){m.classList.remove("show")});
+ m.addEventListener("click",function(e){if(e.target===m)m.classList.remove("show")});
+ document.addEventListener("keydown",function(e){if(e.key==="Escape"&&m.classList.contains("show")){e.stopImmediatePropagation();m.classList.remove("show");}},true);
+ function post(u,b){return fetch(u,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(b)}).then(function(r){return r.json().catch(function(){return{}}).then(function(o){if(!r.ok)throw new Error(o.error||"Server tidak dapat dihubungi.");return o})})}
+ q("#rvForm").addEventListener("submit",function(e){
+  e.preventDefault();
+  var btn=q("#rvSubmit"),f=file.files[0];
+  if(!q("#rvCode").value.trim()||!q("#rvWa").value.trim()){st.textContent="Isi kode pesanan dan nomor WhatsApp.";return;}
+  if(!rating){st.textContent="Pilih jumlah bintang.";return;}
+  btn.disabled=true;btn.textContent="Mengirim...";st.textContent="";
+  var up=f?post("/api/review-upload-url",{type:f.type,size:f.size}).then(function(u){return fetch(u.upload_url,{method:"PUT",headers:{"Content-Type":f.type},body:f}).then(function(p){if(!p.ok)throw new Error("Upload gambar gagal. Coba lagi.");return u.path})}):Promise.resolve(null);
+  up.then(function(path){return post("/api/reviews",{order_code:q("#rvCode").value,whatsapp:q("#rvWa").value,rating:rating,comment:q("#rvComment").value,image_path:path})})
+   .then(function(){q("#rvForm").reset();rating=0;[].forEach.call(pick.children,function(x){x.classList.remove("on")});file.value="";pickFile();m.classList.remove("show");if(typeof showToast==="function")showToast("Terima kasih! Ulasanmu menunggu persetujuan admin.");})
+   .catch(function(err){st.textContent=err.message;})
+   .then(function(){btn.disabled=false;btn.textContent="Kirim ulasan";});
+ });
 })();
 </script>
 </body>
