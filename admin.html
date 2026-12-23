@@ -156,6 +156,10 @@ button.warn{background:transparent;color:#ff9d9d;border:1px solid #ff9d9d66}
 #cfInput{width:100%;margin-bottom:12px}
 #confirmDialog .btns{display:flex;gap:8px;justify-content:flex-end}
 @media(max-width:600px){.filters{grid-template-columns:1fr}.tab{font-size:13px}}
+[hidden]{display:none!important}
+.pill[data-s=approved]{color:#9fe3b4;background:#9fe3b41a;border-color:#9fe3b440}
+.pill[data-s=hidden]{color:#b4b6c0;background:#ffffff12;border-color:#ffffff26}
+.rv-thumb{max-width:160px;max-height:120px;border-radius:10px;cursor:pointer;display:block}
 </style>
 </head>
 
@@ -260,6 +264,7 @@ Secure Admin Authentication
 <button type="button" class="tab on" data-tab="active" role="tab">Aktif <span class="cnt" id="c-active">0</span></button>
 <button type="button" class="tab" data-tab="history" role="tab">Riwayat <span class="cnt" id="c-history">0</span></button>
 <button type="button" class="tab" data-tab="trash" role="tab">Sampah <span class="cnt" id="c-trash">0</span></button>
+<button type="button" class="tab" data-tab="reviews" role="tab">Ulasan <span class="cnt" id="c-reviews">0</span></button>
 </div>
 <div class="filters">
 <input id="q" type="search" placeholder="Cari kode atau nama pelanggan" aria-label="Cari pesanan">
@@ -268,6 +273,7 @@ Secure Admin Authentication
 </div>
 
 <div id="orders" class="orders"></div>
+<div id="reviewsList" class="orders" hidden></div>
 </div>
 </section>
 
@@ -411,6 +417,9 @@ function render() {
   const cnt = { active: 0, history: 0, trash: 0 };
   ALL.forEach(o => cnt[tabOf(o)]++);
   for (const k in cnt) $('#c-' + k).textContent = cnt[k];
+  const isRv = TAB === 'reviews';
+  $('#orders').hidden = isRv; $('#reviewsList').hidden = !isRv; document.querySelector('.filters').hidden = isRv;
+  if (isRv) { loadReviews().catch(e => { $('#msg').className = 'error'; $('#msg').textContent = e.message; }); return; }
   const q = $('#q').value.trim().toLowerCase(), fp = $('#fPay').value, fs = $('#fSt').value;
   const list = ALL.filter(o => tabOf(o) === TAB
     && (!fp || o.payment_status === fp) && (!fs || o.order_status === fs)
@@ -529,7 +538,8 @@ async function loadOrders() {
     }
 
     ALL = rows;
-    render();;
+    render();
+    loadReviews().catch(() => {});;
 
     $('#msg').className = '';
     $('#msg').textContent = '';
@@ -634,6 +644,46 @@ $('#proofImg').onerror = () => {
   $('#msg').className = 'error';
   $('#msg').textContent = 'Bukti pembayaran gagal dimuat.';
 };
+
+/* ULASAN */
+const RVST = { pending: 'Menunggu', approved: 'Tampil', hidden: 'Disembunyikan' };
+async function loadReviews() {
+  const { reviews } = await api('/api/admin-reviews');
+  $('#c-reviews').textContent = reviews.length;
+  $('#reviewsList').innerHTML = reviews.map(r => `
+    <article class="order">
+      <div class="o-head">
+        <div><b>${'★'.repeat(r.rating)}${'☆'.repeat(5 - r.rating)}</b><small>${esc(r.display_name)} · ${new Date(r.created_at).toLocaleString('id-ID')}</small></div>
+        <span class="pill" data-s="${esc(r.status)}">${RVST[r.status] || esc(r.status)}</span>
+      </div>
+      <div class="o-info">
+        <div><span class="lbl">Produk</span><span class="val">${esc(r.service_name || '-')}</span></div>
+        <div><span class="lbl">Komentar</span><span class="val">${esc(r.comment || '(tanpa komentar)')}</span></div>
+        ${r.image_url ? `<img class="rv-thumb" src="${esc(r.image_url)}" data-url="${esc(r.image_url)}" alt="Gambar ulasan">` : ''}
+      </div>
+      <div class="o-actions">
+        ${r.status !== 'approved' ? `<button type="button" class="ok rv-act" data-id="${esc(r.id)}" data-st="approved">Setujui</button>` : ''}
+        ${r.status !== 'hidden' ? `<button type="button" class="no rv-act" data-id="${esc(r.id)}" data-st="hidden">Sembunyikan</button>` : ''}
+      </div>
+    </article>`).join('') || '<div class="empty">Belum ada ulasan.</div>';
+}
+$('#reviewsList').addEventListener('click', async e => {
+  const img = e.target.closest('.rv-thumb');
+  if (img) { $('#proofImg').src = img.dataset.url; $('#proofDialog').showModal(); return; }
+  const b = e.target.closest('.rv-act');
+  if (!b) return;
+  b.disabled = true;
+  try {
+    await api('/api/admin-reviews', { method: 'PATCH', body: JSON.stringify({ id: b.dataset.id, status: b.dataset.st }) });
+    await loadReviews();
+    $('#msg').className = 'success';
+    $('#msg').textContent = b.dataset.st === 'approved' ? 'Ulasan ditampilkan.' : 'Ulasan disembunyikan.';
+  } catch (err) {
+    $('#msg').className = 'error';
+    $('#msg').textContent = err.message;
+    b.disabled = false;
+  }
+});
 
 /* SALIN LINK */
 $('#orders').addEventListener('click', async e => {
