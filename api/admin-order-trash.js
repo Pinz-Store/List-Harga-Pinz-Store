@@ -20,7 +20,12 @@ module.exports=async(req,res)=>{
    msg='Hanya pesanan di sampah yang bisa dihapus permanen.';
    r=await supa(base+'&deleted_at=not.is.null',{method:'DELETE',headers:{Prefer:'return=representation'}});
   }
-  if(!r.ok)return res.status(502).json({error:'Database tidak dapat diakses.'});
+  if(!r.ok){
+   const e=await r.json().catch(()=>({}));
+   console.error('admin-order-trash gagal',action,n,r.status,JSON.stringify(e));
+   const detail=[r.status,e.code,e.message].filter(Boolean).join(' · ');
+   return res.status(502).json({error:'Database menolak: '+detail});
+  }
   const rows=await r.json();
   if(!rows.length)return res.status(409).json({error:msg});
   if(action==='purge'&&rows[0].payment_proof_path){
