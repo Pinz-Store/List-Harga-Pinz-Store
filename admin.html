@@ -161,6 +161,26 @@ button.warn{background:transparent;color:#ff9d9d;border:1px solid #ff9d9d66}
 .rv-thumb{max-width:160px;max-height:120px;border-radius:10px;cursor:pointer;display:block}
 </style>
 
+<style>
+/* ---------- daftar pesanan: halus ---------- */
+.panel{background:#18181d}
+.tabs{position:sticky;top:8px;z-index:20;gap:0;background:#202026;box-shadow:0 10px 24px -14px #000}
+.tab{position:relative;z-index:1;transition:color .25s}
+.tab.on{background:transparent;color:#111}
+.slider{position:absolute;top:4px;bottom:4px;left:4px;width:calc((100% - 8px)/3);border-radius:10px;background:#e9eaee;transition:transform .35s cubic-bezier(.22,1,.36,1)}
+.filters input,.filters select,.o-edit select{transition:border-color .2s,box-shadow .2s}
+.filters input:focus,.filters select:focus,.o-edit select:focus{outline:0;border-color:#cfd1da;box-shadow:0 0 0 3px #cfd1da1f}
+.order{animation:in .4s cubic-bezier(.22,1,.36,1) backwards;animation-delay:calc(var(--i,0)*45ms);transition:border-color .25s,background-color .25s}
+@media(hover:hover){.order:hover{border-color:#ffffff38;background:#ffffff0b}}
+button{transition:transform .2s cubic-bezier(.22,1,.36,1),filter .2s,background-color .2s,border-color .2s}
+@media(hover:hover){button:hover:not(:disabled){filter:brightness(1.12)}}
+button:disabled{opacity:.55;cursor:wait}
+#msg:not(:empty){animation:toast .35s cubic-bezier(.22,1,.36,1)}
+@keyframes toast{from{opacity:0;transform:translate(-50%,14px)}}
+dialog[open]{animation:in .25s ease}
+::view-transition-group(*){animation-duration:.35s;animation-timing-function:cubic-bezier(.22,1,.36,1)}
+@media(prefers-reduced-motion:reduce){.order,#msg,dialog{animation:none!important}.slider{transition:none}}
+</style>
 </head>
 
 <body class="checking">
@@ -225,9 +245,9 @@ aria-controls="pin"
 <p class="muted">Menampilkan maksimal 300 pesanan terbaru.</p>
 <p id="msg" role="status" aria-live="polite"></p>
 <div class="tabs" role="tablist">
+<span class="slider" aria-hidden="true"></span>
 <button type="button" class="tab on" data-tab="active" role="tab">Aktif <span class="cnt" id="c-active">0</span></button>
-<button type="button" class="tab" data-tab="history" role="tab">Riwayat <span class="cnt" id="c-history">0</span></button>
-<button type="button" class="tab" data-tab="trash" role="tab">Sampah <span class="cnt" id="c-trash">0</span></button>
+<button type="button" class="tab" data-tab="trash" role="tab">Arsip <span class="cnt" id="c-trash">0</span></button>
 <button type="button" class="tab" data-tab="reviews" role="tab">Ulasan <span class="cnt" id="c-reviews">0</span></button>
 </div>
 <div class="filters">
@@ -409,10 +429,10 @@ async function resume() {
 
 /* TAB, CARI, FILTER */
 let ALL = [], TAB = 'active';
-const tabOf = o => o.deleted_at ? 'trash' : (['completed', 'cancelled'].includes(o.order_status) ? 'history' : 'active');
-const EMPTY = { active: 'Belum ada pesanan aktif.', history: 'Belum ada riwayat pesanan.', trash: 'Sampah kosong.' };
+const tabOf = o => o.deleted_at || ['completed', 'cancelled'].includes(o.order_status) ? 'trash' : 'active';
+const EMPTY = { active: 'Belum ada pesanan aktif.', trash: 'Arsip masih kosong.' };
 function render() {
-  const cnt = { active: 0, history: 0, trash: 0 };
+  const cnt = { active: 0, trash: 0 };
   ALL.forEach(o => cnt[tabOf(o)]++);
   for (const k in cnt) $('#c-' + k).textContent = cnt[k];
   const isRv = TAB === 'reviews';
@@ -424,16 +444,29 @@ function render() {
     && (!q || String(o.order_code).toLowerCase().includes(q) || String(o.customer_name).toLowerCase().includes(q)))
     .sort((a, b) => new Date(b.created_at) - new Date(a.created_at));
   const filtered = q || fp || fs;
-  $('#orders').innerHTML = list.map(o => card(o, TAB)).join('')
+  $('#orders').innerHTML = list.map(card).join('')
     || `<div class="empty">${filtered ? 'Tidak ada pesanan yang cocok dengan pencarian atau filter.' : EMPTY[TAB]}</div>`;
 }
 document.querySelector('.tabs').addEventListener('click', e => {
   const t = e.target.closest('.tab'); if (!t) return;
   TAB = t.dataset.tab;
   document.querySelectorAll('.tab').forEach(x => x.classList.toggle('on', x === t));
-  render();
+  $('.slider').style.transform = `translateX(${[...document.querySelectorAll('.tab')].indexOf(t) * 100}%)`;
+  smooth(render);
 });
 ['#q', '#fPay', '#fSt'].forEach(i => $(i).addEventListener('input', render));
+
+/* GERAK HALUS: kartu bergeser mulus saat daftar berubah */
+function smooth(update) {
+  if (!document.startViewTransition || matchMedia('(prefers-reduced-motion:reduce)').matches) return update();
+  document.startViewTransition(update);
+}
+const saveLabel = (status, pay) =>
+  ['completed', 'cancelled'].includes(status) || pay === 'rejected' ? 'Simpan & arsipkan' : 'Simpan';
+$('#orders').addEventListener('change', e => {
+  const id = e.target.dataset.pay || e.target.dataset.status;
+  if (id) $(`.save[data-id="${id}"]`).textContent = saveLabel($(`[data-status="${id}"]`).value, $(`[data-pay="${id}"]`).value);
+});
 
 /* NOTIFIKASI OTOMATIS HILANG */
 new MutationObserver(() => {
@@ -456,20 +489,19 @@ function ask(title, text, needType) {
 
 /* HAPUS / PULIHKAN / HAPUS PERMANEN */
 $('#orders').addEventListener('click', async e => {
-  const b = e.target.closest('.del, .restore, .purge');
+  const b = e.target.closest('.restore, .purge');
   if (!b) return;
-  const action = b.classList.contains('del') ? 'delete' : b.classList.contains('restore') ? 'restore' : 'purge';
+  const action = b.classList.contains('restore') ? 'restore' : 'purge';
   const o = ALL.find(x => String(x.id) === b.dataset.id);
   if (!o) return;
   const who = `${o.order_code} · ${o.customer_name}`;
-  if (action === 'delete' && !await ask('Hapus pesanan?', `${who}\nPesanan dipindah ke Sampah dan masih bisa dipulihkan.`)) return;
   if (action === 'purge' && !await ask('Hapus permanen?', `${who}\nData pesanan dan bukti pembayarannya akan hilang selamanya.`, true)) return;
   b.disabled = true;
   try {
     await api('/api/admin-order-trash', { method: 'POST', body: JSON.stringify({ id: b.dataset.id, action }) });
-    await loadOrders();
+    await loadOrders(true);
     $('#msg').className = 'success';
-    $('#msg').textContent = { delete: 'Pesanan dipindah ke Sampah.', restore: 'Pesanan dipulihkan.', purge: 'Pesanan dihapus permanen.' }[action];
+    $('#msg').textContent = { restore: 'Dipulihkan. Ubah status lalu Simpan supaya aktif lagi.', purge: 'Pesanan dihapus permanen.' }[action];
   } catch (err) {
     $('#msg').className = 'error';
     $('#msg').textContent = err.message;
@@ -477,9 +509,10 @@ $('#orders').addEventListener('click', async e => {
   }
 });
 
-function card(o, tab) {
+function card(o, i) {
+  const archived = !!o.deleted_at;
   return `
-      <article class="order">
+      <article class="order" data-id="${esc(o.id)}" style="--i:${Math.min(i, 8)};${i < 20 ? `view-transition-name:o-${Number(o.id)}` : ''}">
         <div class="o-head">
           <div>
             <b>${esc(o.order_code)}</b>
@@ -510,7 +543,7 @@ function card(o, tab) {
           ${o.payment_rejection_reason ? `<span class="note bad">Alasan: ${esc(o.payment_rejection_reason)}</span>` : ''}
         </div>
 
-${tab === 'trash' ? '' : `        <div class="o-edit">
+${archived ? '' : `        <div class="o-edit">
           <label><span class="lbl">Status pembayaran</span>
             <select data-pay="${esc(o.id)}">${opts(['pending','paid','rejected'], o.payment_status, PAY)}</select></label>
           <label><span class="lbl">Status pesanan</span>
@@ -519,14 +552,14 @@ ${tab === 'trash' ? '' : `        <div class="o-edit">
 
 `}
         <div class="o-actions">
-${tab === 'trash' ? `<button type="button" class="ghost restore" data-id="${esc(o.id)}">Pulihkan</button><button type="button" class="warn purge" data-id="${esc(o.id)}">Hapus permanen</button>` : `<button type="button" class="ghost save" data-id="${esc(o.id)}">Simpan</button><button type="button" class="ok verify" data-id="${esc(o.id)}" data-result="paid">Terima pembayaran</button><button type="button" class="no verify" data-id="${esc(o.id)}" data-result="rejected">Tolak pembayaran</button>${tab === 'history' ? `<button type="button" class="warn del" data-id="${esc(o.id)}">Hapus</button>` : ''}`}
+${archived ? `<button type="button" class="ghost restore" data-id="${esc(o.id)}">Pulihkan</button><button type="button" class="warn purge" data-id="${esc(o.id)}">Hapus permanen</button>` : `<button type="button" class="ghost save" data-id="${esc(o.id)}">${saveLabel(o.order_status, o.payment_status)}</button><button type="button" class="ok verify" data-id="${esc(o.id)}" data-result="paid">Terima pembayaran</button><button type="button" class="no verify" data-id="${esc(o.id)}" data-result="rejected">Tolak &amp; batalkan</button>`}
         </div>
       </article>`;
 }
 
 /* LOAD ORDERS */
-async function loadOrders() {
-  $('#orders').innerHTML = '<div class="skel"></div><div class="skel"></div>';
+async function loadOrders(silent) {
+  if (silent !== true) $('#orders').innerHTML = '<div class="skel"></div><div class="skel"></div>';
 
   try {
     const rows = await api('/api/admin-orders');
@@ -536,14 +569,14 @@ async function loadOrders() {
     }
 
     ALL = rows;
-    render();
-    loadReviews().catch(() => {});;
+    smooth(render);
+    loadReviews().catch(() => {});
 
     $('#msg').className = '';
     $('#msg').textContent = '';
 
   } catch (e) {
-    $('#orders').innerHTML = '<div class="empty">Gagal memuat pesanan. Tekan Refresh untuk mencoba lagi.</div>';
+    if (silent !== true) $('#orders').innerHTML = '<div class="empty">Gagal memuat pesanan. Tekan Refresh untuk mencoba lagi.</div>';
     $('#msg').className = 'error';
     $('#msg').textContent = e.message;
   }
@@ -569,6 +602,24 @@ function opts(a, v, map = {}) {
   ).join('');
 }
 
+/* SIMPAN STATUS: pesanan yang selesai, dibatalkan, atau ditolak langsung ke Arsip */
+async function saveOrder(body) {
+  if (body.payment_status === 'rejected' && body.order_status !== 'completed') {
+    body.order_status = 'cancelled';
+  }
+  await api('/api/admin-update-order', { method: 'PATCH', body: JSON.stringify(body) });
+
+  const done = ['completed', 'cancelled'].includes(body.order_status);
+  try {
+    if (done) {
+      await api('/api/admin-order-trash', { method: 'POST', body: JSON.stringify({ id: body.id, action: 'delete' }) });
+    }
+  } finally {
+    await loadOrders(true);
+  }
+  return done;
+}
+
 /* UPDATE ORDER */
 $('#orders').addEventListener('click', async e => {
   const b = e.target.closest('.save');
@@ -581,17 +632,14 @@ $('#orders').addEventListener('click', async e => {
   b.textContent = 'Menyimpan...';
 
   try {
-    await api('/api/admin-update-order', {
-      method: 'PATCH',
-      body: JSON.stringify({
-        id,
-        payment_status: $(`[data-pay="${id}"]`).value,
-        order_status: $(`[data-status="${id}"]`).value
-      })
+    const moved = await saveOrder({
+      id,
+      payment_status: $(`[data-pay="${id}"]`).value,
+      order_status: $(`[data-status="${id}"]`).value
     });
 
     $('#msg').className = 'success';
-    $('#msg').textContent = 'Status pesanan diperbarui.';
+    $('#msg').textContent = moved ? 'Disimpan dan masuk Arsip.' : 'Status pesanan diperbarui.';
 
   } catch (err) {
     $('#msg').className = 'error';
@@ -599,7 +647,7 @@ $('#orders').addEventListener('click', async e => {
 
   } finally {
     b.disabled = false;
-    b.textContent = 'Simpan';
+    b.textContent = saveLabel($(`[data-status="${id}"]`)?.value, $(`[data-pay="${id}"]`)?.value);
   }
 });
 
@@ -621,10 +669,9 @@ $('#orders').addEventListener('click', async e => {
   try {
     if (result) {
       body.order_status = $(`[data-status="${id}"]`).value;
-      await api('/api/admin-update-order', { method: 'PATCH', body: JSON.stringify(body) });
-      await loadOrders();
+      const moved = await saveOrder(body);
       $('#msg').className = 'success';
-      $('#msg').textContent = result === 'paid' ? 'Pembayaran diterima.' : 'Pembayaran ditolak.';
+      $('#msg').textContent = (result === 'paid' ? 'Pembayaran diterima.' : 'Pembayaran ditolak.') + (moved ? ' Masuk Arsip.' : '');
     } else {
       const { url } = await api('/api/admin-proof?id=' + encodeURIComponent(id));
       $('#proofImg').src = url;
