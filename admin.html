@@ -167,7 +167,7 @@ button.warn{background:transparent;color:#ff9d9d;border:1px solid #ff9d9d66}
 .tabs{position:sticky;top:8px;z-index:20;gap:0;background:#202026;box-shadow:0 10px 24px -14px #000}
 .tab{position:relative;z-index:1;transition:color .25s}
 .tab.on{background:transparent;color:#111}
-.slider{position:absolute;top:4px;bottom:4px;left:4px;width:calc((100% - 8px)/3);border-radius:10px;background:#e9eaee;transition:transform .35s cubic-bezier(.22,1,.36,1)}
+.slider{position:absolute;top:4px;bottom:4px;left:4px;width:calc((100% - 8px)/4);border-radius:10px;background:#e9eaee;transition:transform .35s cubic-bezier(.22,1,.36,1)}
 .filters input,.filters select,.o-edit select{transition:border-color .2s,box-shadow .2s}
 .filters input:focus,.filters select:focus,.o-edit select:focus{outline:0;border-color:#cfd1da;box-shadow:0 0 0 3px #cfd1da1f}
 .order{animation:in .4s cubic-bezier(.22,1,.36,1) backwards;animation-delay:calc(var(--i,0)*45ms);transition:border-color .25s,background-color .25s}
@@ -227,7 +227,7 @@ button.mini{min-height:32px;padding:4px 12px;font-size:12.5px;background:#ffffff
 .tabs{position:fixed;top:auto;left:50%;bottom:calc(12px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:40;width:min(360px,calc(100% - 32px));margin:0;padding:8px;gap:0;border-radius:30px;background:#2a2a32cc;border:1px solid #ffffff1f;box-shadow:0 18px 40px -8px #000c,inset 0 1px 0 #ffffff14;-webkit-backdrop-filter:blur(22px) saturate(1.6);backdrop-filter:blur(22px) saturate(1.6)}
 .tab{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-width:0;min-height:56px;padding:6px;font-size:11px;border-radius:22px}
 .tab.on{color:#fff}
-.slider{top:8px;bottom:8px;left:8px;width:calc((100% - 16px)/3);border-radius:22px;background:#ffffff1f}
+.slider{top:8px;bottom:8px;left:8px;width:calc((100% - 16px)/4);border-radius:22px;background:#ffffff1f}
 .tab .cnt,.tab.on .cnt{position:absolute;top:3px;left:calc(50% + 6px);margin:0;min-width:18px;line-height:18px;font-size:10.5px;background:#e9eaee;color:#111}
 #msg{bottom:calc(104px + env(safe-area-inset-bottom));width:max-content}
 #cfError{font-size:13px;margin:-4px 0 12px}
@@ -253,7 +253,7 @@ body.authed .wrap{padding-bottom:calc(84px + env(safe-area-inset-bottom))}
 .tab{flex-direction:row;gap:5px;min-height:44px;padding:4px;font-size:12px;border-radius:999px}
 .tab svg{width:18px;height:18px}
 .tab .cnt,.tab.on .cnt{position:static;min-width:17px;line-height:17px;padding:0 4px;font-size:10.5px}
-.slider{top:4px;bottom:4px;left:4px;width:calc((100% - 8px)/3);border-radius:999px}
+.slider{top:4px;bottom:4px;left:4px;width:calc((100% - 8px)/4);border-radius:999px}
 .tabs.away{translate:0 calc(100% + 24px);opacity:0;pointer-events:none}
 .tabs:focus-within{translate:0 0;opacity:1;pointer-events:auto}
 #msg{bottom:calc(68px + env(safe-area-inset-bottom))}
@@ -326,12 +326,23 @@ aria-controls="pin"
 
 <div id="orders" class="orders"></div>
 <div id="reviewsList" class="orders" hidden></div>
+<div id="eventsView" hidden>
+<div class="panel" style="display:grid;gap:10px">
+<input id="evTitle" maxlength="80" placeholder="Judul event" aria-label="Judul event">
+<input id="evDesc" maxlength="300" placeholder="Keterangan (opsional)" aria-label="Keterangan">
+<label class="muted" for="evEnd">Berakhir pada</label>
+<input id="evEnd" type="datetime-local">
+<button type="button" id="evAdd">Tambah event</button>
+</div>
+<div id="evAdmin"></div>
+</div>
 
 <nav class="tabs" role="tablist" aria-label="Menu">
 <span class="slider" aria-hidden="true"></span>
 <button type="button" class="tab on" data-tab="active" role="tab"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h10"/></svg><span>Aktif</span><span class="cnt" id="c-active">0</span></button>
 <button type="button" class="tab" data-tab="trash" role="tab"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h16v11H4zM3 4h18v4H3zM10 12h4"/></svg><span>Arsip</span><span class="cnt" id="c-trash">0</span></button>
 <button type="button" class="tab" data-tab="reviews" role="tab"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.700 5.600 6.100.800-4.500 4.200 1.100 6-5.400-2.900-5.400 2.900 1.100-6-4.500-4.200 6.100-.800z"/></svg><span>Ulasan</span><span class="cnt" id="c-reviews">0</span></button>
+<button type="button" class="tab" data-tab="events" role="tab"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16v14H4zM4 10h16M8 3v5M16 3v5"/></svg><span>Event</span></button>
 </nav>
 </section>
 
@@ -512,8 +523,11 @@ function render() {
   ALL.forEach(o => cnt[tabOf(o)]++);
   for (const k in cnt) $('#c-' + k).textContent = cnt[k];
   const isRv = TAB === 'reviews';
-  $('#pageTitle').textContent = { active: 'Pesanan aktif', trash: 'Arsip', reviews: 'Ulasan' }[TAB];
-  $('#orders').hidden = isRv; $('#reviewsList').hidden = !isRv; document.querySelector('.filters').hidden = isRv;
+  $('#pageTitle').textContent = { active: 'Pesanan aktif', trash: 'Arsip', reviews: 'Ulasan', events: 'Event' }[TAB];
+  const isEv = TAB === 'events';
+  $('#eventsView').hidden = !isEv;
+  $('#orders').hidden = isRv || isEv; $('#reviewsList').hidden = !isRv; document.querySelector('.filters').hidden = isRv || isEv;
+  if (isEv) { loadEvents(); return; }
   if (isRv) { loadReviews().catch(e => { $('#msg').className = 'error'; $('#msg').textContent = e.message; }); return; }
   const q = $('#q').value.trim().toLowerCase(), fp = $('#fPay').value, fs = $('#fSt').value;
   const list = ALL.filter(o => tabOf(o) === TAB
@@ -886,6 +900,33 @@ $('#logout').onclick = async () => {
   dock.addEventListener('click', () => dock.classList.remove('away'));
 })();
 
+async function loadEvents() {
+  try {
+    const d = await api('/api/events');
+    $('#evAdmin').innerHTML = d.events.map(e => `<div class="panel"><b>${esc(e.title)}</b><p>${esc(e.description)}</p><small>Berakhir ${new Date(e.ends_at).toLocaleString('id-ID')}</small><br><button type="button" class="secondary" data-ev="${Number(e.id)}">Hapus</button></div>`).join('')
+      || '<div class="empty">Belum ada event aktif.</div>';
+  } catch (e) { evMsg(e.message, 'error'); }
+}
+function evMsg(text, type) { $('#msg').className = type; $('#msg').textContent = text; }
+$('#evAdd').onclick = async () => {
+  const title = $('#evTitle').value.trim(), end = new Date($('#evEnd').value);
+  if (!title || !(end > Date.now())) return evMsg('Isi judul dan waktu berakhir yang belum lewat.', 'error');
+  $('#evAdd').disabled = true;
+  try {
+    await api('/api/events', { method: 'POST', body: JSON.stringify({ title, description: $('#evDesc').value, ends_at: end.toISOString() }) });
+    $('#evTitle').value = $('#evDesc').value = $('#evEnd').value = '';
+    evMsg('Event ditambahkan.', 'success');
+    await loadEvents();
+  } catch (e) { evMsg(e.message, 'error'); }
+  $('#evAdd').disabled = false;
+};
+$('#evAdmin').onclick = async e => {
+  const b = e.target.closest('[data-ev]');
+  if (!b) return;
+  if (b.textContent !== 'Yakin hapus?') { b.textContent = 'Yakin hapus?'; return; }
+  try { await api('/api/events', { method: 'DELETE', body: JSON.stringify({ id: b.dataset.ev }) }); await loadEvents(); }
+  catch (err) { evMsg(err.message, 'error'); }
+};
 resume();
 </script>
 </body>
