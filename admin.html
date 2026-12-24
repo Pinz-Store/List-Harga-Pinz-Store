@@ -3,7 +3,7 @@
 <html lang="id">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#101014">
 <title>Admin · PINZ STORE</title>
 
@@ -181,6 +181,59 @@ dialog[open]{animation:in .25s ease}
 ::view-transition-group(*){animation-duration:.35s;animation-timing-function:cubic-bezier(.22,1,.36,1)}
 @media(prefers-reduced-motion:reduce){.order,#msg,dialog{animation:none!important}.slider{transition:none}}
 </style>
+<style>
+/* ---------- tata letak dashboard dan dock ---------- */
+body.authed .wrap{max-width:1100px;padding:max(16px,env(safe-area-inset-top)) 16px calc(116px + env(safe-area-inset-bottom))}
+header{flex-direction:row;flex-wrap:nowrap;align-items:flex-end;margin-bottom:16px}
+header small{font-size:12px;letter-spacing:.02em}
+header h1{font-size:28px;letter-spacing:-.03em;line-height:1.2}
+.iconbtn{width:44px;height:44px;padding:11px;border-radius:50%;background:#ffffff0f;color:#f4f4f6;border-color:#ffffff1f}
+.iconbtn svg,.tab svg{display:block;width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+#dashboard{animation:fadein .4s ease}
+@keyframes fadein{from{opacity:0}}
+.filters{grid-template-columns:2fr 1fr 1fr;margin-bottom:14px}
+.filters input,.filters select{min-width:0;height:46px;border-radius:12px;background:#17171c;border-color:#ffffff14}
+@media(max-width:600px){.filters{grid-template-columns:1fr 1fr}.filters input{grid-column:1/-1}}
+.orders{grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));align-items:start;gap:12px}
+.orders[hidden]{display:none}
+.empty{grid-column:1/-1}
+.order{display:block;padding:16px;border-radius:20px;background:#18181d;border-color:#ffffff12}
+.order>*{padding:0}
+.order>*+*{border-top:0;margin-top:14px}
+.o-head{background:none}
+.o-head>div{min-width:0;overflow-wrap:anywhere}
+.o-head b{font-size:17px;letter-spacing:-.01em}
+.o-head small{display:block;margin-top:2px;font-variant-numeric:tabular-nums}
+.o-sum{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 14px!important;border-radius:14px;background:#ffffff0a}
+.o-sum>div{min-width:0;display:grid;overflow-wrap:anywhere}
+.o-sum .val{font-weight:600;font-size:14px}
+.o-sum .total{font-size:18px;white-space:nowrap;font-variant-numeric:tabular-nums}
+.o-rows{margin-bottom:0}
+.o-rows>div{display:flex;align-items:center;gap:10px;min-height:44px;border-bottom:1px solid #ffffff0f}
+.o-rows>div:last-child{border-bottom:0}
+.o-rows dt{flex:none;width:72px;font-size:12px;color:#8b8d98}
+.o-rows dd{flex:1;min-width:0;margin:0;font-size:13.5px}
+.o-rows a{color:inherit;text-underline-offset:3px}
+.clip{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+button.mini{min-height:32px;padding:4px 12px;font-size:12.5px;background:#ffffff0f;color:#f4f4f6;border-color:#ffffff1f}
+.o-note{display:grid;margin-bottom:0}
+.o-edit{grid-template-columns:1fr 1fr;border-top:1px solid #ffffff12!important;padding-top:14px!important}
+.o-edit select{font-size:14px;min-height:44px}
+.o-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.o-actions .wide{grid-column:1/-1}
+.o-actions button,.order .o-actions button{width:100%;min-height:44px;padding:8px 10px;font-size:13px;border-radius:12px}
+.o-actions button:only-child{grid-column:1/-1}
+/* dock bawah */
+.tabs{position:fixed;top:auto;left:50%;bottom:calc(12px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:40;width:min(360px,calc(100% - 32px));margin:0;padding:8px;gap:0;border-radius:30px;background:#2a2a32cc;border:1px solid #ffffff1f;box-shadow:0 18px 40px -8px #000c,inset 0 1px 0 #ffffff14;-webkit-backdrop-filter:blur(22px) saturate(1.6);backdrop-filter:blur(22px) saturate(1.6);view-transition-name:dock}
+.tab{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-width:0;min-height:56px;padding:6px;font-size:11px;border-radius:22px}
+.tab.on{color:#fff}
+.slider{top:8px;bottom:8px;left:8px;width:calc((100% - 16px)/3);border-radius:22px;background:#ffffff1f}
+.tab .cnt,.tab.on .cnt{position:absolute;top:3px;left:calc(50% + 6px);margin:0;min-width:18px;line-height:18px;font-size:10.5px;background:#e9eaee;color:#111}
+#msg{bottom:calc(104px + env(safe-area-inset-bottom));width:max-content}
+#cfError{font-size:13px;margin:-4px 0 12px}
+#cfError:empty{display:none}
+#cfInput{font-size:16px}
+</style>
 </head>
 
 <body class="checking">
@@ -192,13 +245,13 @@ dialog[open]{animation:in .25s ease}
 
 <header>
 <div>
-<h1>PINZ STORE · Admin</h1>
-<small>Panel pengelolaan pesanan</small>
+<small>PINZ STORE · Admin</small>
+<h1 id="pageTitle">Pesanan aktif</h1>
 </div>
 
 <div class="top-actions">
-<button id="refresh" class="secondary hidden">Refresh</button>
-<button id="logout" class="secondary hidden">Keluar</button>
+<button id="refresh" class="iconbtn hidden" aria-label="Refresh" title="Refresh"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.300 6.300M20 4v7h-7"/></svg></button>
+<button id="logout" class="iconbtn hidden" aria-label="Keluar" title="Keluar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 4H5v16h5M15 8l4 4-4 4M19 12H9"/></svg></button>
 </div>
 </header>
 
@@ -240,32 +293,30 @@ aria-controls="pin"
 </section>
 
 <section id="dashboard" class="hidden">
-<div class="panel">
-<strong>Daftar pesanan terbaru</strong>
-<p class="muted">Menampilkan maksimal 300 pesanan terbaru.</p>
 <p id="msg" role="status" aria-live="polite"></p>
-<div class="tabs" role="tablist">
-<span class="slider" aria-hidden="true"></span>
-<button type="button" class="tab on" data-tab="active" role="tab">Aktif <span class="cnt" id="c-active">0</span></button>
-<button type="button" class="tab" data-tab="trash" role="tab">Arsip <span class="cnt" id="c-trash">0</span></button>
-<button type="button" class="tab" data-tab="reviews" role="tab">Ulasan <span class="cnt" id="c-reviews">0</span></button>
-</div>
 <div class="filters">
 <input id="q" type="search" placeholder="Cari kode atau nama pelanggan" aria-label="Cari pesanan">
-<select id="fPay" aria-label="Filter status pembayaran"><option value="">Semua pembayaran</option><option value="pending">Menunggu</option><option value="paid">Lunas</option><option value="rejected">Ditolak</option></select>
-<select id="fSt" aria-label="Filter status pesanan"><option value="">Semua status pesanan</option><option value="waiting">Menunggu</option><option value="processing">Diproses</option><option value="completed">Selesai</option><option value="cancelled">Dibatalkan</option></select>
+<select id="fPay" aria-label="Filter status pembayaran"><option value="">Pembayaran</option><option value="pending">Menunggu</option><option value="paid">Lunas</option><option value="rejected">Ditolak</option></select>
+<select id="fSt" aria-label="Filter status pesanan"><option value="">Status</option><option value="waiting">Menunggu</option><option value="processing">Diproses</option><option value="completed">Selesai</option><option value="cancelled">Dibatalkan</option></select>
 </div>
 
 <div id="orders" class="orders"></div>
 <div id="reviewsList" class="orders" hidden></div>
-</div>
+
+<nav class="tabs" role="tablist" aria-label="Menu">
+<span class="slider" aria-hidden="true"></span>
+<button type="button" class="tab on" data-tab="active" role="tab"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h10"/></svg><span>Aktif</span><span class="cnt" id="c-active">0</span></button>
+<button type="button" class="tab" data-tab="trash" role="tab"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h16v11H4zM3 4h18v4H3zM10 12h4"/></svg><span>Arsip</span><span class="cnt" id="c-trash">0</span></button>
+<button type="button" class="tab" data-tab="reviews" role="tab"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.700 5.600 6.100.800-4.500 4.200 1.100 6-5.400-2.900-5.400 2.900 1.100-6-4.500-4.200 6.100-.800z"/></svg><span>Ulasan</span><span class="cnt" id="c-reviews">0</span></button>
+</nav>
 </section>
 
 </main>
 
 <dialog id="confirmDialog">
 <h3 id="cfTitle"></h3><p id="cfText"></p>
-<input id="cfInput" hidden placeholder='Ketik "HAPUS" untuk lanjut' autocomplete="off">
+<input id="cfInput" type="password" hidden placeholder="Masukkan PIN admin" aria-label="PIN admin" autocomplete="off">
+<p id="cfError" class="error" role="alert"></p>
 <div class="btns"><button type="button" class="ghost" id="cfNo">Batal</button><button type="button" class="warn" id="cfYes">Lanjut</button></div>
 </dialog>
 
@@ -436,6 +487,7 @@ function render() {
   ALL.forEach(o => cnt[tabOf(o)]++);
   for (const k in cnt) $('#c-' + k).textContent = cnt[k];
   const isRv = TAB === 'reviews';
+  $('#pageTitle').textContent = { active: 'Pesanan aktif', trash: 'Arsip', reviews: 'Ulasan' }[TAB];
   $('#orders').hidden = isRv; $('#reviewsList').hidden = !isRv; document.querySelector('.filters').hidden = isRv;
   if (isRv) { loadReviews().catch(e => { $('#msg').className = 'error'; $('#msg').textContent = e.message; }); return; }
   const q = $('#q').value.trim().toLowerCase(), fp = $('#fPay').value, fs = $('#fSt').value;
@@ -452,6 +504,7 @@ document.querySelector('.tabs').addEventListener('click', e => {
   TAB = t.dataset.tab;
   document.querySelectorAll('.tab').forEach(x => x.classList.toggle('on', x === t));
   $('.slider').style.transform = `translateX(${[...document.querySelectorAll('.tab')].indexOf(t) * 100}%)`;
+  window.scrollTo({ top: 0 });
   smooth(render);
 });
 ['#q', '#fPay', '#fSt'].forEach(i => $(i).addEventListener('input', render));
@@ -475,14 +528,28 @@ new MutationObserver(() => {
 }).observe($('#msg'), { childList: true, characterData: true, subtree: true });
 
 /* DIALOG KONFIRMASI */
-function ask(title, text, needType) {
+function ask(title, text, needPin) {
   return new Promise(res => {
+    const d = $('#confirmDialog'), input = $('#cfInput'), err = $('#cfError'), yes = $('#cfYes');
     $('#cfTitle').textContent = title; $('#cfText').textContent = text;
-    $('#cfInput').hidden = !needType; $('#cfInput').value = '';
-    const d = $('#confirmDialog');
-    const done = v => { d.close(); $('#cfYes').onclick = $('#cfNo').onclick = null; res(v); };
-    $('#cfYes').onclick = () => { if (needType && $('#cfInput').value.trim() !== 'HAPUS') { $('#cfInput').focus(); return; } done(true); };
+    input.hidden = !needPin; input.value = ''; err.textContent = ''; yes.disabled = false;
+    let open = true;
+    const done = v => { if (!open) return; open = false; input.value = ''; d.close(); yes.onclick = $('#cfNo').onclick = d.oncancel = input.onkeydown = null; res(v); };
+    yes.onclick = async () => {
+      if (!needPin) return done(true);
+      if (!input.value) { input.focus(); return; }
+      yes.disabled = true; err.textContent = '';
+      try {
+        await api('/api/admin-login', { method: 'POST', body: JSON.stringify({ pin: input.value, remember: store('localStorage', 'pinz_remember') !== '0' }) });
+        done(true);
+      } catch (e) {
+        if (!open) return;
+        err.textContent = e.message; yes.disabled = false; input.select();
+      }
+    };
+    input.onkeydown = e => { if (e.key === 'Enter' && !yes.disabled) yes.click(); };
     $('#cfNo').onclick = () => done(false);
+    d.oncancel = () => done(false);
     d.showModal();
   });
 }
@@ -511,50 +578,44 @@ $('#orders').addEventListener('click', async e => {
 
 function card(o, i) {
   const archived = !!o.deleted_at;
+  const id = esc(o.id);
+  const wa = String(o.whatsapp ?? '').replace(/\D/g, '').replace(/^0/, '62');
   return `
-      <article class="order" data-id="${esc(o.id)}" style="--i:${Math.min(i, 8)};${i < 20 ? `view-transition-name:o-${Number(o.id)}` : ''}">
-        <div class="o-head">
-          <div>
-            <b>${esc(o.order_code)}</b>
-            <small>${new Date(o.created_at).toLocaleString('id-ID')}</small>
-          </div>
-          <span class="pill" data-s="${esc(o.order_status)}">${esc(ST[o.order_status] || o.order_status)}</span>
+    <article class="order" data-id="${id}" style="--i:${Math.min(i, 8)};${i < 20 ? `view-transition-name:o-${Number(o.id)}` : ''}">
+      <div class="o-head">
+        <div>
+          <b>${esc(o.customer_name)}</b>
+          <small>${esc(o.order_code)} · ${new Date(o.created_at).toLocaleString('id-ID', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}</small>
         </div>
+        <span class="pill" data-s="${esc(o.order_status)}">${esc(ST[o.order_status] || o.order_status)}</span>
+      </div>
 
-        <div class="o-info">
-          <div><span class="lbl">Pelanggan</span><span class="val">${esc(o.customer_name)} · ${esc(o.whatsapp)}</span></div>
-          <div><span class="lbl">Produk</span><span class="val">${esc(o.service_name)} × ${esc(o.quantity)}</span></div>
-          <div>
-            <span class="lbl">Link / ID tujuan</span>
-            <div class="link-row">
-              <span class="val">${esc(o.target_url)}</span>
-              <button type="button" class="ghost copy" data-copy="${esc(o.target_url)}">Salin</button>
-            </div>
-          </div>
-        </div>
+      <div class="o-sum">
+        <div><span class="val">${esc(o.service_name)}</span><small>Jumlah ${esc(o.quantity)}</small></div>
+        <span class="total">${Number(o.total_price) ? 'Rp' + Number(o.total_price).toLocaleString('id-ID') : '-'}</span>
+      </div>
 
-        <div class="o-pay">
-          <div><span class="lbl">Total pembayaran</span><span class="total">${Number(o.total_price) ? 'Rp' + Number(o.total_price).toLocaleString('id-ID') : '-'}</span></div>
-          <div class="row">
-            <span class="pill" data-s="${esc(o.payment_status)}">${esc(PAY[o.payment_status] || o.payment_status)}</span>
-            ${o.payment_proof_path ? `<button type="button" class="ghost proof" data-id="${esc(o.id)}">Lihat bukti</button>` : '<span class="note">Belum ada bukti</span>'}
-          </div>
-          ${o.payment_verified_at ? `<span class="note">Diverifikasi ${new Date(o.payment_verified_at).toLocaleString('id-ID')}</span>` : ''}
-          ${o.payment_rejection_reason ? `<span class="note bad">Alasan: ${esc(o.payment_rejection_reason)}</span>` : ''}
-        </div>
-
-${archived ? '' : `        <div class="o-edit">
-          <label><span class="lbl">Status pembayaran</span>
-            <select data-pay="${esc(o.id)}">${opts(['pending','paid','rejected'], o.payment_status, PAY)}</select></label>
-          <label><span class="lbl">Status pesanan</span>
-            <select data-status="${esc(o.id)}">${opts(['waiting','processing','completed','cancelled'], o.order_status, ST)}</select></label>
-        </div>
-
-`}
-        <div class="o-actions">
-${archived ? `<button type="button" class="ghost restore" data-id="${esc(o.id)}">Pulihkan</button><button type="button" class="warn purge" data-id="${esc(o.id)}">Hapus permanen</button>` : `<button type="button" class="ghost save" data-id="${esc(o.id)}">${saveLabel(o.order_status, o.payment_status)}</button><button type="button" class="ok verify" data-id="${esc(o.id)}" data-result="paid">Terima pembayaran</button><button type="button" class="no verify" data-id="${esc(o.id)}" data-result="rejected">Tolak &amp; batalkan</button>`}
-        </div>
-      </article>`;
+      <dl class="o-rows">
+        <div><dt>WhatsApp</dt><dd><a href="https://wa.me/${wa}" target="_blank" rel="noopener noreferrer">${esc(o.whatsapp)}</a></dd></div>
+        <div><dt>Tujuan</dt><dd class="clip" title="${esc(o.target_url)}">${esc(o.target_url)}</dd><button type="button" class="mini copy" data-copy="${esc(o.target_url)}">Salin</button></div>
+        <div><dt>Bayar</dt><dd><span class="pill" data-s="${esc(o.payment_status)}">${esc(PAY[o.payment_status] || o.payment_status)}</span></dd>${o.payment_proof_path ? `<button type="button" class="mini proof" data-id="${id}">Lihat bukti</button>` : '<span class="note">Belum ada bukti</span>'}</div>
+      </dl>
+      ${o.payment_verified_at || o.payment_rejection_reason ? `<p class="o-note">${o.payment_verified_at ? `<span class="note">Diverifikasi ${new Date(o.payment_verified_at).toLocaleString('id-ID')}</span>` : ''}${o.payment_rejection_reason ? `<span class="note bad">Alasan: ${esc(o.payment_rejection_reason)}</span>` : ''}</p>` : ''}
+${archived ? `
+      <div class="o-actions">
+        <button type="button" class="ghost restore" data-id="${id}">Pulihkan</button>
+        <button type="button" class="no purge" data-id="${id}">Hapus permanen</button>
+      </div>` : `
+      <div class="o-edit">
+        <label><span class="lbl">Pembayaran</span><select data-pay="${id}">${opts(['pending','paid','rejected'], o.payment_status, PAY)}</select></label>
+        <label><span class="lbl">Pesanan</span><select data-status="${id}">${opts(['waiting','processing','completed','cancelled'], o.order_status, ST)}</select></label>
+      </div>
+      <div class="o-actions">
+        <button type="button" class="ok wide verify" data-id="${id}" data-result="paid">Terima pembayaran</button>
+        <button type="button" class="no verify" data-id="${id}" data-result="rejected">Tolak &amp; batalkan</button>
+        <button type="button" class="ghost save" data-id="${id}">${saveLabel(o.order_status, o.payment_status)}</button>
+      </div>`}
+    </article>`;
 }
 
 /* LOAD ORDERS */
