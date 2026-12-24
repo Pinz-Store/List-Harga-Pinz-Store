@@ -246,6 +246,18 @@ button.mini{min-height:32px;padding:4px 12px;font-size:12.5px;background:#ffffff
 .rv-body p{margin:0 0 4px}
 .rv-thumb{flex:none;width:72px;height:96px;max-width:none;max-height:none;object-fit:cover;object-position:top;border-radius:10px;background:#ffffff0f}
 </style>
+<style>
+/* dock ringkas: ikon dan teks sebaris, sembunyi saat digulir ke bawah */
+body.authed .wrap{padding-bottom:calc(84px + env(safe-area-inset-bottom))}
+.tabs{bottom:calc(8px + env(safe-area-inset-bottom));width:min(340px,calc(100% - 48px));padding:4px;border-radius:999px;transition:translate .3s cubic-bezier(.22,1,.36,1),opacity .3s}
+.tab{flex-direction:row;gap:5px;min-height:44px;padding:4px;font-size:12px;border-radius:999px}
+.tab svg{width:18px;height:18px}
+.tab .cnt,.tab.on .cnt{position:static;min-width:17px;line-height:17px;padding:0 4px;font-size:10.5px}
+.slider{top:4px;bottom:4px;left:4px;width:calc((100% - 8px)/3);border-radius:999px}
+.tabs.away{translate:0 calc(100% + 24px);opacity:0;pointer-events:none}
+.tabs:focus-within{translate:0 0;opacity:1;pointer-events:auto}
+#msg{bottom:calc(68px + env(safe-area-inset-bottom))}
+</style>
 </head>
 
 <body class="checking">
@@ -858,6 +870,20 @@ $('#logout').onclick = async () => {
     field.classList.add('shake');
     pin.select();
   }).observe(pin, { attributes: true, attributeFilter: ['aria-invalid'] });
+})();
+
+/* DOCK: menyingkir saat membaca ke bawah, muncul lagi saat digulir ke atas */
+(function () {
+  const dock = $('.tabs');
+  let last = 0;
+  addEventListener('scroll', () => {
+    const y = Math.max(0, scrollY);
+    if (Math.abs(y - last) < 8) return;
+    dock.classList.toggle('away', y > last && y > 80);
+    if (y > last) document.activeElement?.closest('.tabs') && document.activeElement.blur();
+    last = y;
+  }, { passive: true });
+  dock.addEventListener('click', () => dock.classList.remove('away'));
 })();
 
 resume();
