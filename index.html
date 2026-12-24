@@ -193,12 +193,9 @@ html:not(.js) .slab{animation:none}
 .category-grid.is-hidden{display:none}
 .category-card{position:relative;overflow:hidden;text-align:left;display:flex;flex-direction:column;min-height:310px;padding:22px;border-radius:24px;border:1px solid var(--line);background:linear-gradient(165deg,var(--surface),transparent 72%),var(--solid);color:var(--text);box-shadow:var(--shadow),inset 0 1px 0 var(--glass-hi);transform:perspective(900px) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg));transition:border-color .2s,transform .4s var(--ease),opacity .65s ease,translate .65s ease}
 .category-card::before{content:"";position:absolute;inset:0;background:radial-gradient(260px circle at var(--mx,50%) var(--my,0%),var(--panel),transparent 70%);opacity:0;transition:opacity .3s;pointer-events:none}
-.category-card::after{content:"";position:absolute;right:-60px;bottom:-60px;width:190px;height:190px;border-radius:50%;border:1px solid var(--line);box-shadow:0 0 0 26px transparent,0 0 0 27px var(--line),0 0 0 58px transparent,0 0 0 59px var(--line);opacity:.8;pointer-events:none;transition:transform .6s var(--ease)}
 .category-card:hover::before{opacity:1}
-.category-card:hover::after{transform:scale(1.12) translate(-6px,-6px)}
 .category-card:hover,.submenu-card:hover{border-color:var(--line-strong)}
 .category-card:hover{transform:perspective(900px) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg)) translateY(-4px)}
-.cat-no{position:absolute;top:20px;right:22px;font:600 11px var(--display);letter-spacing:.16em;color:var(--muted)}
 .category-icon{width:62px;height:62px;border-radius:18px;display:grid;place-items:center;background:linear-gradient(150deg,var(--ink-hover),var(--ink));color:var(--on-ink);margin-bottom:auto;box-shadow:0 14px 26px -10px rgba(0,0,0,.45),inset 0 1px 0 var(--glass-hi);transition:transform .5s var(--ease)}
 .category-card:hover .category-icon{transform:translateY(-3px) rotate(-5deg) scale(1.05)}
 .px{display:inline-block;width:18px;height:18px;vertical-align:-3px;flex:none}
@@ -374,12 +371,10 @@ html.vt-fade::view-transition-old(root),html.vt-fade::view-transition-new(root){
  .scene-art{--dw:clamp(120px,min(34vw,26svh),170px);padding:28px 0}
  .category-grid{grid-template-columns:1fr;gap:12px}
  .category-card{min-height:0;display:grid;grid-template-columns:auto 1fr;grid-template-areas:"ic t" "ic d" "ic l";column-gap:16px;padding:20px;border-radius:22px;align-content:start}
- .category-card::after{width:140px;height:140px;right:-50px;bottom:-50px}
  .category-icon{grid-area:ic;margin:0;width:54px;height:54px;border-radius:16px}
  .category-card h3{grid-area:t;margin:0 28px 4px 0;font-size:19px}
  .category-card p{grid-area:d;margin:0 0 12px;font-size:13px}
  .card-link{grid-area:l;margin-top:0}
- .cat-no{top:18px;right:18px}
  .promo-text{min-width:0;flex:1 1 calc(100% - 70px)}
  .event-box .primary-btn{flex:1 1 100%;width:100%;min-height:48px}
  .catalog{padding-top:0}
@@ -505,6 +500,26 @@ html.vt-fade::view-transition-old(root),html.vt-fade::view-transition-new(root){
  .rv-empty{flex:1 0 100%}
 }
 @media(prefers-reduced-motion:reduce){.rv-card,.rv-img,.rv-skel{transition:none;animation:none}}
+.price-list{border-top:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:14px}
+.price-list .pcard{display:grid;gap:10px;align-content:start;min-height:0;padding:14px;border:1px solid var(--line);border-radius:18px;background:var(--panel);overflow:hidden;font-size:14px;transition:border-color .2s,transform .3s var(--ease)}
+.price-list .pcard:last-child{border-bottom:1px solid var(--line)}
+.pcard::before{inset:0;border-radius:inherit}
+@media(hover:hover){.pcard:hover{border-color:var(--line-strong);transform:translateY(-3px)}}
+.pcard .pc-name{font:600 15px/1.3 var(--display);letter-spacing:-.01em;text-align:center;overflow-wrap:anywhere}
+.pc-art{display:grid;place-items:center;aspect-ratio:1/1;border-radius:14px;background:var(--ink);color:var(--on-ink)}
+.pc-art .px{width:46%;height:46%;vertical-align:baseline}
+.pc-price{display:grid;gap:2px}
+.pc-price small{font-size:11.5px;color:var(--muted)}
+.pcard .item-price{font:700 17px var(--display);letter-spacing:-.02em}
+.pcard .row-order{width:100%;min-height:42px;padding:8px 12px}
+.pcard .row-order::after{content:"";position:absolute;inset:0}
+@media(min-width:760px){.price-list{grid-template-columns:repeat(auto-fill,minmax(160px,1fr))}}
+.price-list .pcard{grid-template-columns:minmax(0,1fr);justify-content:stretch;justify-items:stretch;align-items:stretch}
+.pc-art{width:100%}
+.pcard .pc-name{display:flex;align-items:center;justify-content:center}
+.pcard .row-order{align-self:end}
+@supports (grid-template-rows:subgrid){.price-list .pcard{grid-row:span 4;grid-template-rows:subgrid;row-gap:10px}}
+@supports not (grid-template-rows:subgrid){.price-list .pcard{grid-template-rows:auto auto auto 1fr}}
 </style>
 </head>
 <body>
@@ -571,10 +586,10 @@ html.vt-fade::view-transition-old(root),html.vt-fade::view-transition-new(root){
  <div class="container">
   <div class="section-heading reveal"><div><span class="eyebrow">01 — Produk</span><h2>Produk &amp; Harga</h2><p class="section-sub">Pilih kategori untuk melihat daftar harga lengkap.</p></div></div>
   <div class="category-grid" id="categoryGrid">
-   <button class="category-card reveal" data-open="suntik"><span class="cat-no">01</span><span class="category-icon"><i class="px" data-px="trend" aria-hidden="true"></i></span><h3>Suntik Sosmed</h3><p>Likes, Views &amp; Followers TikTok, serta Followers Channel WhatsApp.</p><span class="card-link">Lihat harga</span></button>
-   <button class="category-card reveal" data-open="apk"><span class="cat-no">02</span><span class="category-icon"><i class="px" data-px="phone" aria-hidden="true"></i></span><h3>APK Premium</h3><p>CapCut Premium, APK Bioskop, Game Booster, dan aplikasi premium lainnya.</p><span class="card-link">Lihat harga</span></button>
-   <button class="category-card reveal" data-open="ggmp"><span class="cat-no">03</span><span class="category-icon"><i class="px" data-px="gamepad" aria-hidden="true"></i></span><h3>GGMP</h3><p>GGMP tema anime, tim bola, dan kreator. Mulai Rp5.000.</p><span class="card-link">Lihat harga</span></button>
-   <button class="category-card reveal" data-open="drag"><span class="cat-no">04</span><span class="category-icon"><i class="px" data-px="target" aria-hidden="true"></i></span><h3>Drag Headshot</h3><p>Setting Drag Headshot Free Fire 65%–90%, mulai Rp5.000. Bisa custom.</p><span class="card-link">Lihat harga</span></button>
+   <button class="category-card reveal" data-open="suntik"><span class="category-icon"><i class="px" data-px="trend" aria-hidden="true"></i></span><h3>Suntik Sosmed</h3><p>Likes, Views &amp; Followers TikTok, serta Followers Channel WhatsApp.</p><span class="card-link">Lihat harga</span></button>
+   <button class="category-card reveal" data-open="apk"><span class="category-icon"><i class="px" data-px="phone" aria-hidden="true"></i></span><h3>APK Premium</h3><p>CapCut Premium, APK Bioskop, Game Booster, dan aplikasi premium lainnya.</p><span class="card-link">Lihat harga</span></button>
+   <button class="category-card reveal" data-open="ggmp"><span class="category-icon"><i class="px" data-px="gamepad" aria-hidden="true"></i></span><h3>GGMP</h3><p>GGMP tema anime, tim bola, dan kreator. Mulai Rp5.000.</p><span class="card-link">Lihat harga</span></button>
+   <button class="category-card reveal" data-open="drag"><span class="category-icon"><i class="px" data-px="target" aria-hidden="true"></i></span><h3>Drag Headshot</h3><p>Setting Drag Headshot Free Fire 65%–90%, mulai Rp5.000. Bisa custom.</p><span class="card-link">Lihat harga</span></button>
   </div>
 
   <div class="price-panel order-info reveal" id="orderInfo"><h3>Informasi pemesanan</h3><p class="panel-note">Semua pemesanan dilakukan melalui WhatsApp admin. Pilih produk dan admin tujuan untuk melanjutkan order.</p><div class="custom-line"><span>Butuh jumlah atau layanan di luar daftar?</span><button class="custom-btn" data-custom>Custom? Chat admin</button></div></div>
@@ -834,13 +849,15 @@ function hydratePx(){document.querySelectorAll("[data-px]").forEach(el=>{el.inne
 hydratePx();
 
 /* ikon pixel hanya tampilan: tidak ikut ke aria-label maupun pesan WhatsApp */
+const CAT_ICON={"WhatsApp Channel Followers":"chat","GGMP":"gamepad","APK & Digital Products":"gear","Drag Headshot Free Fire":"target"};
 function rowHTML(label,price,category,icon){
- const iconHTML=icon?`<i class="px" aria-hidden="true">${px(icon)}</i> `:"";
+ const art=px(icon||CAT_ICON[category]||"sparkle");
  return `
-  <div class="price-row">
-   <span class="item-name">${iconHTML}${escapeHTML(label)}</span>
-   <span class="row-actions"><span class="item-price">${escapeHTML(price)}</span>
-   <button class="row-order" data-order data-name="${escapeHTML(label)}" data-price="${escapeHTML(price)}" data-category="${escapeHTML(category)}" aria-label="Beli ${escapeHTML(label)}, ${escapeHTML(category)}">Beli</button></span>
+  <div class="price-row pcard">
+   <span class="pc-name item-name">${escapeHTML(label)}</span>
+   <span class="pc-art" aria-hidden="true"><i class="px">${art}</i></span>
+   <span class="pc-price"><small>Harga</small><span class="item-price">${escapeHTML(price)}</span></span>
+   <button class="row-order" data-order data-name="${escapeHTML(label)}" data-price="${escapeHTML(price)}" data-category="${escapeHTML(category)}" aria-label="Beli ${escapeHTML(label)}, ${escapeHTML(category)}">Beli</button>
   </div>`;
 }
 
@@ -879,18 +896,33 @@ function showView(id,scroll=true){
  else{const d=bar.getBoundingClientRect().top-before;if(d)jumpTo(window.scrollY+d);}
 }
 
+let scrollAnim=0;
 function scrollToView(id){
- requestAnimationFrame(()=>{
+ cancelAnimationFrame(scrollAnim);
+ const getTop=()=>{
   const view=$("#view-"+id);
-  let target=view;
-  if(id==="suntik") target=view.querySelector(".submenu-grid");
-  else if(id==="wa"||id==="ggmp"||id==="apk"||id==="drag") target=view.querySelector(".price-panel");
-  else if(id==="tiktok") target=view.querySelector(".price-columns");
-  else if(id==="home") target=$("#pricelist");
-  const off=($("#navbar").offsetHeight||64)+20;
-  const top=target.getBoundingClientRect().top+window.scrollY-off;
-  jumpTo(Math.max(0,top));
- });
+  const target=id==="home"?$("#pricelist"):(view.querySelector(".view-head")||view);
+  const off=($("#navbar").offsetHeight||64)+12;
+  return Math.max(0,target.getBoundingClientRect().top+window.scrollY-off);
+ };
+ if(calm){requestAnimationFrame(()=>jumpTo(getTop()));return;}
+ let moved=false;
+ const evs=["touchstart","wheel","keydown"];
+ const stop=()=>{moved=true;cancelAnimationFrame(scrollAnim);evs.forEach(e=>removeEventListener(e,stop))};
+ evs.forEach(e=>addEventListener(e,stop,{passive:true}));
+ const start=window.scrollY,dur=Math.min(750,Math.max(380,Math.abs(getTop()-start)*.5)),t0=performance.now();
+ const ease=t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2;
+ const step=now=>{
+  if(moved)return;
+  const p=Math.min(1,(now-t0)/dur);
+  jumpTo(start+(getTop()-start)*ease(p));
+  if(p<1)scrollAnim=requestAnimationFrame(step);
+  else{
+   evs.forEach(e=>removeEventListener(e,stop));
+   setTimeout(()=>{if(!moved&&Math.abs(getTop()-window.scrollY)>2)jumpTo(getTop());},250);
+  }
+ };
+ scrollAnim=requestAnimationFrame(step);
 }
 
 function showToast(message){
@@ -1201,227 +1233,4 @@ if(hasIO){
  [hero,eventBox].forEach(el=>liveIO.observe(el));
 }
 
-/* ---------- Cara order: tumpukan kartu 3D, ketuk untuk membuka semua langkah ---------- */
-(function(){
- const scene=$("#scene"),art=$("#sceneArt"),deck=$("#deck"),slabs=$$("#deck .slab");
- if(!scene||!art||!deck||!slabs.length)return;
- let cur=0,timer=0,visible=false,open=false,settle=0;
- function set(i){cur=i;slabs.forEach((s,n)=>s.classList.toggle("on",open||n===i));}
- function stop(){clearInterval(timer);timer=0;}
- function play(){
-  if(timer||calm||!visible||open)return;
-  timer=setInterval(()=>set((cur+1)%slabs.length),2800);
- }
- function fit(){
-  const dw=slabs[0].offsetWidth||1;
-  deck.style.setProperty("--fit",Math.min(1,art.clientWidth/(dw*3+48)).toFixed(3));
- }
- function toggle(){
-  clearTimeout(settle);
-  open=!open;
-  art.setAttribute("aria-expanded",String(open));
-  if(open){
-   stop();fit();
-   const m=getComputedStyle(deck).transform;
-   deck.style.animation="none";
-   deck.style.transform=m==="none"?"":m;
-   void deck.offsetWidth;
-   deck.classList.add("open");
-   deck.style.transform="";
-   set(cur);
-  }else{
-   deck.classList.remove("open");
-   deck.style.transform="rotateX(14deg) rotateY(-42deg)";
-   set(0);
-   settle=setTimeout(()=>{deck.style.transform="";deck.style.animation="";play();},calm?0:950);
-  }
- }
- art.addEventListener("click",toggle);
- art.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();toggle();}});
- window.addEventListener("resize",fit,{passive:true});
- fit();set(0);
- if(hasIO){
-  new IntersectionObserver(es=>es.forEach(e=>{
-   visible=e.isIntersecting;
-   scene.classList.toggle("live",visible);
-   if(visible)play();else stop();
-  }),{threshold:.25}).observe(scene);
- }else{scene.classList.add("live");visible=true;play();}
-})();
-
-/* ---------- Parallax pointer hero (hanya mouse, tanpa loop terus-menerus) ---------- */
-if(fine&&!calm&&!lite){
- let tx=0,ty=0,cx=0,cy=0,run=false;
- const frame=()=>{
-  cx+=(tx-cx)*.08;cy+=(ty-cy)*.08;
-  heroScene.style.setProperty("--px",cx.toFixed(3));
-  heroScene.style.setProperty("--py",cy.toFixed(3));
-  if(Math.abs(tx-cx)>.002||Math.abs(ty-cy)>.002)requestAnimationFrame(frame);else run=false;
- };
- const kick=()=>{if(!run){run=true;requestAnimationFrame(frame);}};
- hero.addEventListener("pointermove",e=>{
-  if(e.pointerType!=="mouse")return;
-  const r=hero.getBoundingClientRect();
-  tx=((e.clientX-r.left)/r.width-.5)*2;
-  ty=((e.clientY-r.top)/r.height-.5)*2;
-  kick();
- },{passive:true});
- hero.addEventListener("pointerleave",()=>{tx=0;ty=0;kick();});
-
- /* tilt kartu kategori */
- $$(".category-card").forEach(c=>{
-  let raf=0,ex=0,ey=0;
-  c.addEventListener("pointermove",e=>{
-   if(e.pointerType!=="mouse")return;
-   ex=e.clientX;ey=e.clientY;
-   if(raf)return;
-   raf=requestAnimationFrame(()=>{
-    raf=0;
-    const r=c.getBoundingClientRect(),x=(ex-r.left)/r.width,y=(ey-r.top)/r.height;
-    c.style.setProperty("--rx",((.5-y)*7).toFixed(2)+"deg");
-    c.style.setProperty("--ry",((x-.5)*9).toFixed(2)+"deg");
-    c.style.setProperty("--mx",(x*100).toFixed(1)+"%");
-    c.style.setProperty("--my",(y*100).toFixed(1)+"%");
-   });
-  },{passive:true});
-  c.addEventListener("pointerleave",()=>{c.style.setProperty("--rx","0deg");c.style.setProperty("--ry","0deg");});
- });
-}
-
-const dropdowns=$$(".has-dropdown");
-function closeDropdowns(except){
- dropdowns.forEach(d=>{
-  if(d===except)return;
-  d.classList.remove("open");
-  d.querySelector("[aria-haspopup]").setAttribute("aria-expanded","false");
- });
-}
-dropdowns.forEach(d=>{
- const trigger=d.querySelector("[aria-haspopup]");
- trigger.addEventListener("click",()=>{
-  const open=d.classList.toggle("open");
-  trigger.setAttribute("aria-expanded",String(open));
-  closeDropdowns(d);
- });
- d.querySelector(".dropdown").addEventListener("click",()=>closeDropdowns());
-});
-document.addEventListener("click",e=>{if(!e.target.closest(".has-dropdown"))closeDropdowns();});
-
-/* ---------- Tema light/dark ---------- */
-const themeBtn=$("#themeToggle"),themeColor=$("#themeColor");
-function paintTheme(theme){
- root.dataset.theme=theme;
- themeColor.content=theme==="dark"?"#050506":"#ededee";
- themeBtn.setAttribute("aria-label",theme==="dark"?"Ganti ke mode terang":"Ganti ke mode gelap");
-}
-function setTheme(next){
- try{localStorage.setItem("theme",next);}catch(e){}
- if(calm||!document.startViewTransition){paintTheme(next);return;}
- root.classList.add("theme-instant","vt-fade");
- const done=()=>root.classList.remove("theme-instant","vt-fade");
- const t=document.startViewTransition(()=>paintTheme(next));
- t.finished.then(done,done);
-}
-themeBtn.addEventListener("click",()=>setTheme(root.dataset.theme==="dark"?"light":"dark"));
-paintTheme(root.dataset.theme);
-matchMedia("(prefers-color-scheme:dark)").addEventListener("change",e=>{
- let saved=null;
- try{saved=localStorage.getItem("theme");}catch(err){}
- if(!saved)paintTheme(e.matches?"dark":"light");
-});
-
-/* ---------- Ripple, press & bounce ---------- */
-const PRESS=".primary-btn,.nav-cta,.secondary-btn,.custom-btn,.outline-btn,.row-order,.admin-choice,.link-card,.back-btn,.category-card,.submenu-card,.theme-toggle,.menu-toggle,.floating-wa,.back-top,.dropdown button,.dropdown a";
-function ripple(el,e){
- const r=el.getBoundingClientRect(),d=Math.max(r.width,r.height)*2;
- const dot=document.createElement("span");
- dot.className="ripple";
- dot.style.cssText=`width:${d}px;height:${d}px;left:${e.clientX-r.left-d/2}px;top:${e.clientY-r.top-d/2}px`;
- el.appendChild(dot);
- dot.addEventListener("animationend",()=>dot.remove());
-}
-function releasePress(){
- document.querySelectorAll(".pressed").forEach(el=>{
-  el.classList.remove("pressed");
-  if(calm)return;
-  el.classList.add("bounce");
-  setTimeout(()=>el.classList.remove("bounce"),500);
- });
-}
-document.addEventListener("pointerdown",e=>{
- const el=e.target.closest(PRESS);
- if(!el)return;
- el.classList.remove("bounce");
- el.classList.add("pressed");
- if(!calm)ripple(el,e);
-},{passive:true});
-document.addEventListener("pointerup",releasePress);
-document.addEventListener("pointercancel",releasePress);
-document.addEventListener("click",e=>{if(!calm&&navigator.vibrate&&e.target.closest(PRESS))navigator.vibrate(8);});
-</script>
-<script>
-(function(){
- var m=document.getElementById("legalModal");
- document.addEventListener("click",function(e){
-  if(e.target.closest("[data-legal]")){e.preventDefault();m.classList.add("show");m.querySelector(".modal").scrollTop=0;}
-  else if(e.target.closest("#legalClose")||e.target===m)m.classList.remove("show");
- });
- document.addEventListener("keydown",function(e){
-  if(e.key==="Escape"&&m.classList.contains("show")){e.stopImmediatePropagation();m.classList.remove("show");}
- },true);
-})();
-</script>
-<script>
-(function(){
- var q=function(x){return document.querySelector(x)},m=q("#rvModal"),rating=0,esc=function(t){var d=document.createElement("div");d.textContent=t==null?"":t;return d.innerHTML};
- var pick=q("#rvPick");
- for(var i=1;i<=5;i++){var b=document.createElement("button");b.type="button";b.textContent="★";b.dataset.v=i;b.setAttribute("aria-label",i+" bintang");pick.appendChild(b);}
- pick.addEventListener("click",function(e){var t=e.target.closest("button");if(!t)return;rating=+t.dataset.v;[].forEach.call(pick.children,function(x){x.classList.toggle("on",+x.dataset.v<=rating)});});
- var stars=function(n){return "★★★★★".slice(0,n)+"☆☆☆☆☆".slice(0,5-n)};
- var ago=function(d){var t=(Date.now()-new Date(d))/1000;if(t<3600)return "Baru saja";if(t<86400)return Math.floor(t/3600)+" jam lalu";if(t<2592000)return Math.floor(t/86400)+" hari lalu";return new Date(d).toLocaleDateString("id-ID",{day:"numeric",month:"short",year:"numeric"})};
- var lb=document.createElement("div");lb.className="rv-light";lb.innerHTML='<img alt="Gambar ulasan"><button type="button">Tutup</button>';document.body.appendChild(lb);
- q("#rvList").addEventListener("click",function(e){var b=e.target.closest(".rv-imgbtn");if(b){lb.querySelector("img").src=b.dataset.src;lb.classList.add("show");}});
- lb.addEventListener("click",function(){lb.classList.remove("show")});
- document.addEventListener("keydown",function(e){if(e.key==="Escape"&&lb.classList.contains("show")){e.stopImmediatePropagation();lb.classList.remove("show");}},true);
- function loadReviews(){
-  fetch("/api/reviews").then(function(r){return r.json()}).then(function(d){
-   if(!d.reviews)throw 0;
-   var avg=d.count?String(d.average.toFixed(1)).replace(".",","):"–";
-   q("#rvAvg").textContent=avg;q("#rvAvgStars").textContent=d.count?stars(Math.round(d.average)):"☆☆☆☆☆";
-   q("#rvCount").textContent=d.count+" ulasan";
-   q("#rvSummary").textContent=d.count?"Cerita dari pembeli PINZ STORE.":"Belum ada ulasan. Jadilah yang pertama.";
-   q("#rvList").innerHTML=d.reviews.length?d.reviews.map(function(x){return '<article class="rv-card"><header class="rv-who"><span class="rv-av" aria-hidden="true">'+esc((x.name||"?").trim().charAt(0).toUpperCase())+'</span><div><b>'+esc(x.name)+'</b><small>'+ago(x.date)+'</small></div><span class="rv-stars" aria-label="'+x.rating+' bintang">'+stars(x.rating)+'</span></header>'+(x.comment?'<p class="rv-text">'+esc(x.comment)+'</p>':'')+(x.image?'<button type="button" class="rv-imgbtn" data-src="'+esc(x.image)+'" aria-label="Perbesar gambar"><img class="rv-img" loading="lazy" alt="Foto dari pembeli" src="'+esc(x.image)+'"></button>':'')+(x.product?'<span class="rv-tag">'+esc(x.product)+'</span>':'')+'</article>'}).join(""):'<div class="rv-empty"><b>☆</b>Belum ada ulasan. Selesaikan pesananmu lalu tulis pengalamanmu di sini.</div>';
-  }).catch(function(){q("#rvSummary").textContent="Ulasan belum bisa dimuat.";});
- }
- loadReviews();
- var file=q("#rvFile"),prev=q("#rvPrev"),st=q("#rvStatus");
- function pickFile(){
-  var f=file.files[0];st.textContent="";
-  if(f&&(["image/jpeg","image/png","image/webp"].indexOf(f.type)<0||f.size>5*1024*1024)){st.textContent=f.size>5*1024*1024?"File terlalu besar (maks. 5 MB).":"Format tidak didukung.";file.value="";f=null;}
-  if(prev.src)URL.revokeObjectURL(prev.src);
-  if(f)prev.src=URL.createObjectURL(f);else prev.removeAttribute("src");
-  prev.hidden=q("#rvRemove").hidden=!f;
- }
- file.addEventListener("change",pickFile);
- q("#rvRemove").addEventListener("click",function(){file.value="";pickFile();});
- q("#rvOpen").addEventListener("click",function(){m.classList.add("show");m.querySelector(".modal").scrollTop=0;});
- q("#rvClose").addEventListener("click",function(){m.classList.remove("show")});
- m.addEventListener("click",function(e){if(e.target===m)m.classList.remove("show")});
- document.addEventListener("keydown",function(e){if(e.key==="Escape"&&m.classList.contains("show")){e.stopImmediatePropagation();m.classList.remove("show");}},true);
- function post(u,b){return fetch(u,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(b)}).then(function(r){return r.json().catch(function(){return{}}).then(function(o){if(!r.ok)throw new Error(o.error||"Server tidak dapat dihubungi.");return o})})}
- q("#rvForm").addEventListener("submit",function(e){
-  e.preventDefault();
-  var btn=q("#rvSubmit"),f=file.files[0];
-  if(q("#rvName").value.trim().length<2){st.textContent="Isi nama samaran (minimal 2 huruf).";return;}
-  if(!rating){st.textContent="Pilih jumlah bintang.";return;}
-  btn.disabled=true;btn.textContent="Mengirim...";st.textContent="";
-  var up=f?post("/api/review-upload-url",{type:f.type,size:f.size}).then(function(u){return fetch(u.upload_url,{method:"PUT",headers:{"Content-Type":f.type},body:f}).then(function(p){if(!p.ok)throw new Error("Upload gambar gagal. Coba lagi.");return u.path})}):Promise.resolve(null);
-  up.then(function(path){return post("/api/reviews",{name:q("#rvName").value,website:q("#rvWeb").value,rating:rating,comment:q("#rvComment").value,image_path:path})})
-   .then(function(){q("#rvForm").reset();rating=0;[].forEach.call(pick.children,function(x){x.classList.remove("on")});file.value="";pickFile();m.classList.remove("show");if(typeof showToast==="function")showToast("Terima kasih! Ulasanmu menunggu persetujuan admin.");})
-   .catch(function(err){st.textContent=err.message;})
-   .then(function(){btn.disabled=false;btn.textContent="Kirim ulasan";});
- });
-})();
-</script>
-</body>
-</html>
+/* ---------- Cara order: tumpukan kartu 3D, ketuk untuk 
