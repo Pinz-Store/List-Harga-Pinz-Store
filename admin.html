@@ -328,6 +328,11 @@ aria-controls="pin"
 <div id="reviewsList" class="orders" hidden></div>
 <div id="eventsView" hidden>
 <div class="panel" style="display:grid;gap:10px">
+<label class="muted" for="ledText">Teks LED berjalan</label>
+<input id="ledText" maxlength="300" placeholder="Contoh: Toko buka setiap hari">
+<button type="button" id="ledSave">Simpan teks LED</button>
+</div>
+<div class="panel" style="display:grid;gap:10px">
 <input id="evTitle" maxlength="80" placeholder="Judul event" aria-label="Judul event">
 <input id="evDesc" maxlength="300" placeholder="Keterangan (opsional)" aria-label="Keterangan">
 <label class="muted" for="evEnd">Berakhir pada</label>
@@ -903,11 +908,18 @@ $('#logout').onclick = async () => {
 async function loadEvents() {
   try {
     const d = await api('/api/events');
+    if (document.activeElement !== $('#ledText')) $('#ledText').value = d.led;
     $('#evAdmin').innerHTML = d.events.map(e => `<div class="panel"><b>${esc(e.title)}</b><p>${esc(e.description)}</p><small>Berakhir ${new Date(e.ends_at).toLocaleString('id-ID')}</small><br><button type="button" class="secondary" data-ev="${Number(e.id)}">Hapus</button></div>`).join('')
       || '<div class="empty">Belum ada event aktif.</div>';
   } catch (e) { evMsg(e.message, 'error'); }
 }
 function evMsg(text, type) { $('#msg').className = type; $('#msg').textContent = text; }
+$('#ledSave').onclick = async () => {
+  try {
+    await api('/api/events', { method: 'POST', body: JSON.stringify({ led: $('#ledText').value }) });
+    evMsg('Teks LED disimpan.', 'success');
+  } catch (e) { evMsg(e.message, 'error'); }
+};
 $('#evAdd').onclick = async () => {
   const title = $('#evTitle').value.trim(), end = new Date($('#evEnd').value);
   if (!title || !(end > Date.now())) return evMsg('Isi judul dan waktu berakhir yang belum lewat.', 'error');
