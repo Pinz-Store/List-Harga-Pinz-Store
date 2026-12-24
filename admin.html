@@ -32,40 +32,49 @@ td{font-size:13px}
 .success{color:#9fe3b4}
 .top-actions{display:flex;gap:8px}
 
-body:not(.authed) .wrap{min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;justify-content:center;padding:max(24px,env(safe-area-inset-top)) 20px max(24px,env(safe-area-inset-bottom))}
+body:not(.authed) .wrap{min-height:100vh;min-height:100dvh;display:flex;align-items:center;justify-content:center;padding:max(20px,env(safe-area-inset-top)) 20px max(20px,env(safe-area-inset-bottom))}
 body:not(.authed) header{display:none}
-.login{width:100%;max-width:400px;margin:auto;animation:in .6s ease both}
-.brand{text-align:center;margin-bottom:24px}
-.mark{width:56px;height:56px;display:block;margin:0 auto 12px}
-.wordmark{font-weight:800;letter-spacing:.28em;margin-right:-.28em;font-size:15px}
-.card{position:relative;padding:30px 26px 24px;border-radius:24px;background:linear-gradient(160deg,#ffffff12,#ffffff05 45%,#ffffff08);border:1px solid #ffffff17;box-shadow:0 30px 70px -25px #000,inset 0 1px 0 #ffffff12;-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);transition:opacity .35s,transform .35s,border-color .3s}
-.card::before{content:"";position:absolute;top:-1px;left:16%;right:16%;height:1px;background:linear-gradient(90deg,transparent,#f2f3f8,transparent)}
-.card:hover{border-color:#ffffff2b}
-.portal{display:block;text-align:center;font-size:11px;letter-spacing:.24em;color:#b9bbc6}
-.card h2{margin:8px 0 2px;text-align:center;font-size:30px;font-weight:650;letter-spacing:-.02em}
-.sub{margin:0 0 26px;text-align:center;color:#a2a3ad}
-.card label{display:block;margin-bottom:8px;font-size:13px;color:#d4d5dc}
+/* background login: titik halus, garis lengkung, dan dua cahaya yang bergerak pelan */
+.bg{position:fixed;inset:0;z-index:-1;overflow:hidden;pointer-events:none}
+body.authed .bg{display:none}
+.bg::before{content:"";position:absolute;inset:0;background:radial-gradient(circle,#ffffff30 1px,transparent 1.5px) 0 0/24px 24px;-webkit-mask-image:radial-gradient(75% 65% at 50% 50%,#000,transparent);mask-image:radial-gradient(75% 65% at 50% 50%,#000,transparent)}
+.bg i{position:absolute;width:80vmax;height:80vmax;border-radius:50%;background:radial-gradient(circle,#b9bccb33,transparent 62%);animation:drift 16s ease-in-out infinite alternate}
+.bg i:first-child{left:-42vmax;top:-42vmax}
+.bg i:nth-child(2){right:-44vmax;bottom:-44vmax;animation-delay:-8s}
+.bg svg{position:absolute;inset:0;width:100%;height:100%;fill:none;stroke:#fff;stroke-opacity:.11}
+@keyframes drift{to{transform:translate(8vmax,6vmax)}}
+body.checking #login{visibility:hidden}
+.login{width:100%;max-width:380px;animation:in .6s ease both}
+.card{position:relative;padding:36px 28px 28px;border-radius:24px;background:#141418;transition:opacity .35s,transform .35s}
+/* satu aksen: kilau perak yang mengelilingi tepi kartu */
+@property --a{syntax:"<angle>";inherits:false;initial-value:0deg}
+.card::before{content:"";position:absolute;inset:0;border-radius:inherit;padding:1px;pointer-events:none;background:conic-gradient(from var(--a),#ffffff17 0 70%,#f4f4f6 85%,#ffffff17);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;animation:edge 6s linear infinite}
+@keyframes edge{to{--a:360deg}}
+.mark{width:44px;height:44px;display:block;margin-bottom:28px}
+.card h1{margin:0;font-size:28px;line-height:1.2;letter-spacing:-.03em}
+.sub{margin:4px 0 28px;color:#a2a3ad}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 .field{position:relative}
-.field input{width:100%;height:54px;padding:0 56px 0 16px;font-size:16px;border-radius:14px;background:#0a0a0ccc;border-color:#ffffff1f;transition:border-color .2s,box-shadow .2s}
-.field input:hover{border-color:#ffffff38}
-.field input:focus{outline:0;border-color:#cfd1da;box-shadow:0 0 0 4px #cfd1da1c}
+.field input{width:100%;height:52px;padding:0 54px 0 16px;font-size:16px;border-radius:12px;background:#0b0b0e;border-color:#ffffff1a}
+.field input:focus{outline:0;border-color:#cfd1da}
 .field input[aria-invalid=true]{border-color:#e98b8b}
-#toggle{position:absolute;right:5px;top:5px;width:44px;height:44px;padding:10px;background:none;border:0;color:#a9abb6}
-#toggle:hover{color:#fff}
-#toggle svg{width:24px;height:24px;display:block}
+.field.shake{animation:shake .4s ease}
+@keyframes shake{20%,60%{transform:translateX(-7px)}40%,80%{transform:translateX(7px)}}
+#toggle{position:absolute;right:4px;top:4px;width:44px;height:44px;padding:11px;background:none;border:0;color:#8b8d98}
+#toggle svg{width:22px;height:22px;display:block}
 #toggle .off,#toggle[aria-pressed=true] .on{display:none}
 #toggle[aria-pressed=true] .off{display:block}
-#submit{width:100%;height:54px;margin-top:16px;border:0;border-radius:14px;background:linear-gradient(180deg,#fff,#c9cbd3);display:flex;align-items:center;justify-content:center;gap:10px}
-#submit:hover:not(:disabled){filter:brightness(1.07)}
+.caps{margin:8px 0 0;font-size:12.5px;color:#f5d77a}
+.remember{display:flex;align-items:center;gap:10px;min-height:44px;margin:6px 0;font-size:14px;color:#c9cad2;cursor:pointer}
+.remember input{width:18px;height:18px;margin:0;accent-color:#e9eaee}
+#submit{width:100%;height:52px;border:0;border-radius:12px;background:#f4f4f6;display:flex;align-items:center;justify-content:center;gap:10px}
+#submit:hover:not(:disabled){filter:brightness(.92)}
 #submit:disabled{cursor:wait;opacity:.8}
+#submit.done{background:#9fe3b4;opacity:1}
 .spin{width:16px;height:16px;border:2px solid #0003;border-top-color:#111;border-radius:50%;animation:spin .7s linear infinite;display:none}
 .busy .spin{display:block}
-#loginMsg{margin:14px 0 0;font-size:14px;text-align:center}
+#loginMsg{margin:14px 0 0;font-size:13.5px;text-align:center}
 #loginMsg:empty{display:none}
-#loginMsg.error{padding:10px 12px;border-radius:12px;background:#e96b6b17;border:1px solid #e96b6b40}
-.secure{display:flex;align-items:center;justify-content:center;gap:7px;margin:20px 0 0;font-size:12px;color:#9a9ca7}
-.secure svg{width:14px;height:14px}
-.foot{text-align:center;margin:22px 0 0;font-size:11px;color:#777985}
 .card.leaving{opacity:0;transform:translateY(-10px)}
 #dashboard{animation:in .45s ease both}
 @keyframes in{from{opacity:0;transform:translateY(10px)}}
@@ -74,16 +83,6 @@ body:not(.authed) header{display:none}
 @media(max-width:600px){
 header{align-items:flex-start;flex-direction:column}
 .panel{padding:14px}
-}
-
-@media(max-height:560px) and (orientation:landscape){
-.login{max-width:720px;display:grid;grid-template-columns:1fr 1.3fr;gap:0 28px;align-items:center}
-.brand{margin:0}
-.card{padding:18px 22px}
-.card h2{font-size:24px;margin-top:2px}
-.sub{margin-bottom:12px}
-.secure{margin-top:12px}
-.foot{grid-column:1/-1;margin-top:12px}
 }
 
 @media(prefers-reduced-motion:reduce){
@@ -161,9 +160,14 @@ button.warn{background:transparent;color:#ff9d9d;border:1px solid #ff9d9d66}
 .pill[data-s=hidden]{color:#b4b6c0;background:#ffffff12;border-color:#ffffff26}
 .rv-thumb{max-width:160px;max-height:120px;border-radius:10px;cursor:pointer;display:block}
 </style>
+
 </head>
 
-<body>
+<body class="checking">
+<div class="bg" aria-hidden="true"><i></i><i></i>
+<svg viewBox="0 0 400 800" preserveAspectRatio="xMidYMid slice"><path d="M-40 170C80 60 170 260 280 160S390 40 460 110"/><path d="M-40 215C90 105 180 305 290 205S390 85 460 155"/><path d="M-40 650C70 540 180 750 290 650S390 560 460 610"/><path d="M-40 695C80 585 190 795 300 695S390 605 460 655"/></svg>
+</div>
+
 <main class="wrap">
 
 <header>
@@ -179,44 +183,16 @@ button.warn{background:transparent;color:#ff9d9d;border:1px solid #ff9d9d66}
 </header>
 
 <section id="login" class="login">
-
-<div class="brand">
-<svg class="mark" viewBox="0 0 56 56" aria-hidden="true">
-<defs>
-<linearGradient id="silver" x1="0" y1="0" x2="1" y2="1">
-<stop stop-color="#fff"/>
-<stop offset=".5" stop-color="#b6b9c4"/>
-<stop offset="1" stop-color="#eceef3"/>
-</linearGradient>
-</defs>
-<rect width="56" height="56" rx="17" fill="url(#silver)"/>
-<path d="M19 42V14h11.5a10 10 0 0 1 0 20H26v8zM26 21v6h4.5a3 3 0 0 0 0-6z" fill="#111115" fill-rule="evenodd"/>
-</svg>
-<div class="wordmark">PINZ STORE</div>
-</div>
-
 <div class="card" id="card">
-<span class="portal">ADMIN PORTAL</span>
-<h2>Welcome Back</h2>
-<p class="sub">Sign in to manage your store</p>
+<svg class="mark" viewBox="0 0 56 56" aria-hidden="true"><rect width="56" height="56" rx="16" fill="#f4f4f6"/><path d="M19 42V14h11.5a10 10 0 0 1 0 20H26v8zM26 21v6h4.5a3 3 0 0 0 0-6z" fill="#111115" fill-rule="evenodd"/></svg>
+<h1>Welcome Back</h1>
+<p class="sub">PINZ STORE · Panel admin</p>
 
 <form id="loginForm">
-<label for="pin">Admin PIN</label>
-
+<input type="text" name="username" value="admin" autocomplete="username" hidden>
+<label class="sr" for="pin">PIN admin</label>
 <div class="field">
-<input
-id="pin"
-name="password"
-type="password"
-inputmode="text"
-autocomplete="current-password"
-autocapitalize="off"
-autocorrect="off"
-spellcheck="false"
-enterkeyhint="go"
-required
->
-
+<input id="pin" name="password" type="password" placeholder="PIN admin" autocomplete="current-password" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="go" required>
 <button
 type="button"
 id="toggle"
@@ -234,25 +210,13 @@ aria-controls="pin"
 </svg>
 </button>
 </div>
-
-<button type="submit" id="submit">
-<span class="spin" aria-hidden="true"></span>
-<span id="btnText">Sign In</span>
-</button>
+<p id="caps" class="caps" hidden>Caps Lock sedang aktif</p>
+<label class="remember"><input type="checkbox" id="remember" checked><span>Ingat saya</span></label>
+<button type="submit" id="submit"><span class="spin" aria-hidden="true"></span><span id="btnText">Log In</span></button>
 </form>
 
 <p id="loginMsg" aria-live="polite"></p>
-
-<p class="secure">
-<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
-<path d="M12 3l8 3v6c0 5-3.500 8-8 9-4.500-1-8-4-8-9V6z"/>
-<path d="M8.500 12l2.500 2.500 4.500-5"/>
-</svg>
-Secure Admin Authentication
-</p>
 </div>
-
-<p class="foot">PINZ STORE © 2026</p>
 </section>
 
 <section id="dashboard" class="hidden">
@@ -376,12 +340,13 @@ $('#loginForm').addEventListener('submit', async e => {
     await api('/api/admin-login', {
       method: 'POST',
       body: JSON.stringify({
-        pin: pin.value
+        pin: pin.value,
+        remember: $('#remember').checked
       })
     });
 
   } catch (err) {
-    busy(false, 'Sign In');
+    busy(false, 'Log In');
 
     pin.setAttribute('aria-invalid', 'true');
     msg.className = 'error';
@@ -390,10 +355,15 @@ $('#loginForm').addEventListener('submit', async e => {
     return;
   }
 
+  store('localStorage', 'pinz_remember', $('#remember').checked ? '1' : '0');
+  store('sessionStorage', 'pinz_tab', '1');
+
   pin.value = '';
   pin.type = 'password';
 
-  busy(true, 'Berhasil');
+  busy(true, 'Berhasil ✓');
+  $('#submit').classList.remove('busy');
+  $('#submit').classList.add('done');
 
   msg.className = 'success';
   msg.textContent = 'Login berhasil. Membuka dashboard…';
@@ -408,6 +378,34 @@ $('#loginForm').addEventListener('submit', async e => {
 
   await loadOrders();
 });
+
+/* INGAT SAYA: kalau sesi masih berlaku, langsung ke dashboard.
+   PIN tidak pernah disimpan di browser oleh halaman ini. */
+function store(area, key, value) {
+  try {
+    if (value === undefined) return window[area].getItem(key);
+    window[area].setItem(key, value);
+  } catch {}
+  return null;
+}
+async function resume() {
+  try {
+    if (store('localStorage', 'pinz_remember') === '0' && !store('sessionStorage', 'pinz_tab')) {
+      await api('/api/admin-logout', { method: 'POST' });
+      return;
+    }
+    const rows = await api('/api/admin-orders');
+    if (!Array.isArray(rows)) return;
+    showDash(true);
+    ALL = rows;
+    render();
+    loadReviews().catch(() => {});
+  } catch {
+    /* belum login atau sesi habis: tampilkan form */
+  } finally {
+    document.body.classList.remove('checking');
+  }
+}
 
 /* TAB, CARI, FILTER */
 let ALL = [], TAB = 'active';
@@ -724,6 +722,26 @@ $('#logout').onclick = async () => {
     location.reload();
   }
 };
+/* ---------- login: caps lock dan getar saat PIN salah ---------- */
+(function () {
+  ['keydown', 'keyup'].forEach(t => pin.addEventListener(t, e => {
+    if (e.getModifierState) $('#caps').hidden = !e.getModifierState('CapsLock');
+  }));
+  pin.addEventListener('blur', () => { $('#caps').hidden = true; });
+
+  new MutationObserver(() => {
+    const field = $('.field');
+    field.classList.remove('shake');
+    if (pin.getAttribute('aria-invalid') !== 'true') return;
+    field.style.animation = 'none';
+    void field.offsetWidth;
+    field.style.animation = '';
+    field.classList.add('shake');
+    pin.select();
+  }).observe(pin, { attributes: true, attributeFilter: ['aria-invalid'] });
+})();
+
+resume();
 </script>
 </body>
 </html>
