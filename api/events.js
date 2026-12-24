@@ -9,8 +9,9 @@ module.exports=async(req,res)=>{
   if(req.method==='GET'){
    const now=encodeURIComponent(new Date().toISOString());
    await supa('/rest/v1/events?ends_at=lte.'+now,{method:'DELETE'});
-   const r=await supa('/rest/v1/events?select=id,title,description,ends_at&ends_at=gt.'+now+'&order=ends_at.asc&limit=20');
-   return r.ok?res.status(200).json({events:await r.json()}):fail();
+   const r=await supa('/rest/v1/events?select=id,title,description,ends_at&title=neq.__led__&ends_at=gt.'+now+'&order=ends_at.asc&limit=20');
+   const l=await supa('/rest/v1/events?select=description&title=eq.__led__&order=id.desc&limit=1');
+   return r.ok&&l.ok?res.status(200).json({events:await r.json(),led:(await l.json())[0]?.description||''}):fail();
   }
   if(req.method==='DELETE'){
    const id=Number(req.body?.id);
@@ -18,8 +19,17 @@ module.exports=async(req,res)=>{
    const r=await supa('/rest/v1/events?id=eq.'+id,{method:'DELETE'});
    return r.ok?res.status(200).json({ok:true}):fail();
   }
+  if(typeof req.body?.led==='string'){
+   const text=req.body.led.trim();
+   if(text.length>300)return res.status(400).json({error:'Teks LED maksimal 300 karakter.'});
+   const del=await supa('/rest/v1/events?title=eq.__led__',{method:'DELETE'});
+   if(!del.ok)return fail();
+   if(!text)return res.status(200).json({ok:true});
+   const r=await supa('/rest/v1/events',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({title:'__led__',description:text,ends_at:'9999-01-01T00:00:00Z'})});
+   return r.ok?res.status(201).json({ok:true}):fail();
+  }
   const title=String(req.body?.title||'').trim(),description=String(req.body?.description||'').trim(),end=new Date(req.body?.ends_at);
-  if(!title||title.length>80||description.length>300||!(end>Date.now()))return res.status(400).json({error:'Isi judul dan waktu berakhir yang belum lewat.'});
+  if(!title||title==='__led__'||title.length>80||description.length>300||!(end>Date.now()))return res.status(400).json({error:'Isi judul dan waktu berakhir yang belum lewat.'});
   const r=await supa('/rest/v1/events',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({title,description,ends_at:end.toISOString()})});
   return r.ok?res.status(201).json({ok:true}):fail();
  }catch(e){console.error(e);return res.status(500).json({error:'Kesalahan server.'});}
