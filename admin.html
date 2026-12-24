@@ -335,6 +335,8 @@ aria-controls="pin"
 <div class="panel" style="display:grid;gap:10px">
 <input id="evTitle" maxlength="80" placeholder="Judul event" aria-label="Judul event">
 <input id="evDesc" maxlength="300" placeholder="Keterangan (opsional)" aria-label="Keterangan">
+<label class="muted" for="evStart">Mulai pada (kosongkan jika mulai sekarang)</label>
+<input id="evStart" type="datetime-local">
 <label class="muted" for="evEnd">Berakhir pada</label>
 <input id="evEnd" type="datetime-local">
 <button type="button" id="evAdd">Tambah event</button>
@@ -909,7 +911,7 @@ async function loadEvents() {
   try {
     const d = await api('/api/events');
     if (document.activeElement !== $('#ledText')) $('#ledText').value = d.led;
-    $('#evAdmin').innerHTML = d.events.map(e => `<div class="panel"><b>${esc(e.title)}</b><p>${esc(e.description)}</p><small>Berakhir ${new Date(e.ends_at).toLocaleString('id-ID')}</small><br><button type="button" class="secondary" data-ev="${Number(e.id)}">Hapus</button></div>`).join('')
+    $('#evAdmin').innerHTML = d.events.map(e => `<div class="panel"><b>${esc(e.title)}</b><p>${esc(e.description)}</p><small>${e.starts_at ? `Mulai ${new Date(e.starts_at).toLocaleString('id-ID')}<br>` : ''}Berakhir ${new Date(e.ends_at).toLocaleString('id-ID')}</small><br><button type="button" class="secondary" data-ev="${Number(e.id)}">Hapus</button></div>`).join('')
       || '<div class="empty">Belum ada event aktif.</div>';
   } catch (e) { evMsg(e.message, 'error'); }
 }
@@ -922,11 +924,13 @@ $('#ledSave').onclick = async () => {
 };
 $('#evAdd').onclick = async () => {
   const title = $('#evTitle').value.trim(), end = new Date($('#evEnd').value);
+  const start = $('#evStart').value ? new Date($('#evStart').value) : new Date();
   if (!title || !(end > Date.now())) return evMsg('Isi judul dan waktu berakhir yang belum lewat.', 'error');
+  if (end <= start) return evMsg('Waktu berakhir harus setelah waktu mulai.', 'error');
   $('#evAdd').disabled = true;
   try {
-    await api('/api/events', { method: 'POST', body: JSON.stringify({ title, description: $('#evDesc').value, ends_at: end.toISOString() }) });
-    $('#evTitle').value = $('#evDesc').value = $('#evEnd').value = '';
+    await api('/api/events', { method: 'POST', body: JSON.stringify({ title, description: $('#evDesc').value, starts_at: start.toISOString(), ends_at: end.toISOString() }) });
+    $('#evTitle').value = $('#evDesc').value = $('#evStart').value = $('#evEnd').value = '';
     evMsg('Event ditambahkan.', 'success');
     await loadEvents();
   } catch (e) { evMsg(e.message, 'error'); }
