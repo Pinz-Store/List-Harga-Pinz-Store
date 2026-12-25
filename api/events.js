@@ -1,6 +1,8 @@
 const auth=require('./_auth');
 const {supa}=require('./_supa');
 module.exports=async(req,res)=>{
+ if(req.query?.r==='products')return require('./_products')(req,res);
+ if(req.query?.r==='store')return require('./_store')(req,res);
  res.setHeader('Cache-Control','no-store');
  if(!['GET','POST','DELETE'].includes(req.method))return res.status(405).json({error:'Method tidak diizinkan.'});
  if(req.method!=='GET'&&!auth(req))return res.status(401).json({error:'Silakan login kembali.'});
