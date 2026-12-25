@@ -335,6 +335,86 @@ button:active:not(:disabled){scale:.97}
 .pd.sel{background:#e9eaee;color:#111}.pd.sel::before{content:"✓"}
 .all{width:100%;margin-bottom:8px}
 </style>
+<style>
+/* ---------- penyempurnaan: token, tombol, produk, bottom sheet ---------- */
+:root{--r:16px;--rs:12px;--line:#ffffff14;--surface:#18181d;--dim:#a2a3ad}
+.panel{border-radius:var(--r);border-color:var(--line);padding:16px;margin:12px 0}
+button.secondary,button.btn2{background:transparent;color:#f4f4f6;border:1px solid #ffffff30;font-weight:600}
+button.danger{background:transparent;color:#ff9d9d;border:1px solid #ff9d9d59;font-weight:600}
+#tokoView input,#tokoView select,#eventsView input{font-size:16px;min-height:44px}
+#eventsView input,#tokoView textarea{border-radius:var(--rs)}
+#stSave,#evAdd,#ledSave{min-height:48px;border-radius:var(--rs)}
+#evAdmin .panel button{margin-top:10px;min-height:40px;padding:8px 16px}
+@media(hover:hover){.sec summary,.chip,.pd{transition:background-color .25s,border-color .25s,color .25s,scale .2s var(--smooth)}.sec summary:hover{background:#ffffff0a}.pd:hover{border-color:#ffffff38}}
+
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px}
+.stat{padding:12px;border-radius:var(--r);background:var(--surface);border:1px solid var(--line);min-width:0}
+.stat small{display:block;font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase}
+.stat b{display:block;font-size:24px;line-height:1.25;font-variant-numeric:tabular-nums}
+.pdbar{display:flex;gap:8px}
+.pdbar input{flex:1;min-width:0;height:46px;font-size:16px;background:#17171c;border-color:var(--line);border-radius:var(--rs)}
+.pdbar button{height:46px;white-space:nowrap;border-radius:var(--rs);padding:0 16px;font-size:14px}
+.chips{display:flex;gap:6px;overflow-x:auto;padding:10px 0 2px;scrollbar-width:none;overscroll-behavior-x:contain}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:none;min-height:38px;padding:6px 14px;border-radius:999px;font-size:13px;font-weight:600;background:#ffffff0d;color:var(--dim);border:1px solid var(--line)}
+.chip.on{background:#e9eaee;color:#111;border-color:#e9eaee}
+.pdtools{display:flex;justify-content:space-between;gap:8px;margin:8px 0 4px}
+.pdtools select,#pdSelect{width:auto;margin:0;min-height:40px;padding:6px 12px;border-radius:var(--rs);font-size:14px}
+.pdtools select{background:#17171c;border-color:var(--line)}
+#pdSelect[aria-pressed=true]{background:#e9eaee;color:#111}
+
+#pdList .sec{border-radius:var(--r);background:var(--surface)}
+#pdList .sec summary{min-height:64px;padding:0 14px;gap:12px}
+.sec-ico{flex:none;display:grid;place-items:center;width:36px;height:36px;border-radius:10px;background:#ffffff0f}
+.sec-ico svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linejoin:round}
+.sec-name{min-width:0;display:grid;overflow-wrap:anywhere;font-size:15px;line-height:1.35}
+.sec summary .sec-name small{margin:0;font-size:12px}
+#pdList .sec summary::after{flex:none;margin-right:4px}
+#pdList .sec>div{padding:0 10px 8px}
+.pd{align-items:center;min-height:52px;border-radius:var(--rs);border-color:var(--line);font-weight:500;font-size:14px}
+.pd .nm{flex:1;min-width:0;overflow-wrap:anywhere}
+.pd .pr{text-align:right;white-space:nowrap;font-weight:700;font-variant-numeric:tabular-nums}
+.pd s{display:block;font-size:12px;font-weight:400;opacity:.6}
+.pd.sel::before{align-self:center}
+.all{min-height:40px;font-size:13px;border-radius:var(--rs)}
+
+#bulk:not([hidden]){position:fixed;top:auto;left:50%;translate:-50% 0;bottom:calc(98px + env(safe-area-inset-bottom));width:min(400px,calc(100% - 24px));z-index:35;display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0;padding:8px 8px 8px 16px;border-radius:18px;background:#26262d;border:1px solid #ffffff26;box-shadow:0 12px 28px #000a;animation:barin .35s var(--smooth)}
+#bulkCount{font-size:13.5px;line-height:1.3}
+#bulkOpen{min-height:44px;border-radius:var(--rs);font-size:14px;white-space:nowrap}
+@keyframes barin{from{opacity:0;transform:translateY(14px)}}
+body:has(#produkView:not([hidden]) #bulk:not([hidden])) #msg{bottom:calc(172px + env(safe-area-inset-bottom))}
+#produkView:not([hidden]){padding-bottom:80px}
+
+.job{display:flex;align-items:center;gap:10px;padding:10px 4px;border-top:1px solid var(--line)}
+.job>div{flex:1;min-width:0;display:grid;overflow-wrap:anywhere;font-size:13.5px}
+.job small{font-size:12px}
+.job button{min-height:40px;padding:6px 12px;font-size:13px}
+
+dialog.sheet{position:fixed;inset:auto 0 0 0;margin:0 auto;width:100%;max-width:480px;max-height:92dvh;padding:0;border:1px solid #ffffff1f;border-bottom:0;border-radius:24px 24px 0 0;background:#1b1b20;color:#f4f4f6;overflow:auto;overscroll-behavior:contain}
+dialog.sheet[open]{animation:sheetin .38s cubic-bezier(.22,1,.36,1)}
+dialog.sheet.closing{animation:sheetout .22s cubic-bezier(.4,0,1,1) forwards}
+dialog.sheet::backdrop{background:#000b;animation:fadein .3s ease}
+dialog.sheet.closing::backdrop{opacity:0;transition:opacity .22s}
+@keyframes sheetin{from{transform:translateY(100%)}}
+@keyframes sheetout{to{transform:translateY(100%)}}
+@media(min-width:700px){dialog.sheet{inset:0;margin:auto;height:fit-content;border-bottom:1px solid #ffffff1f;border-radius:24px}@keyframes sheetin{from{opacity:0;transform:translateY(24px)}}@keyframes sheetout{to{opacity:0;transform:translateY(24px)}}}
+.sheet-body{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;padding:10px 16px calc(16px + env(safe-area-inset-bottom))}
+.grab{width:40px;height:4px;border-radius:4px;background:#ffffff33;margin:0 auto}
+.sheet h2{margin:0;font-size:19px;letter-spacing:-.02em}
+.sheet label{display:grid;gap:4px;font-size:12px;font-weight:700;color:var(--dim)}
+.sheet input,.sheet select{width:100%;min-width:0;min-height:48px;font-size:16px;border-radius:var(--rs)}
+.sheet button{min-height:48px;border-radius:var(--rs)}
+.sheet .duo{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:8px}
+.sheet h2:focus{outline:0}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;border-radius:14px;background:#ffffff0a}
+.seg button{min-height:40px;border:0;background:transparent;color:var(--dim)}
+.seg button[aria-pressed=true]{background:#e9eaee;color:#111}
+#dcWhen:not([hidden]){display:grid;gap:12px;animation:rise .35s var(--smooth)}
+.serr{margin:0;font-size:13px;color:#ffaaaa}.serr:empty{display:none}
+#pdHint{margin:0;font-size:13px}
+body:has(dialog[open]){overflow:hidden}
+@media(prefers-reduced-motion:reduce){dialog.sheet,dialog.sheet::backdrop,#bulk{animation:none!important}}
+</style>
 </head>
 
 <body class="checking">
@@ -405,25 +485,27 @@ aria-controls="pin"
 <div id="orders" class="orders"></div>
 <div id="reviewsList" class="orders" hidden></div>
 <div id="produkView" hidden>
-<div class="panel" style="display:grid;gap:10px">
-<strong id="pdHead">Tambah produk</strong>
-<input id="pdCat" list="pdCats" maxlength="80" placeholder="Section (ketik nama baru untuk menambah)" aria-label="Section"><datalist id="pdCats"></datalist>
-<input id="pdName" maxlength="120" placeholder="Nama produk" aria-label="Nama produk">
-<select id="pdMode" aria-label="Jenis harga"><option value="set">Perubahan harga</option><option value="sale">Diskon</option></select>
-<input id="pdPrice" type="number" inputmode="numeric" min="1" placeholder="Harga (Rp)" aria-label="Harga">
-<button type="button" id="pdSave">Simpan</button>
-<button type="button" id="pdDel" hidden>Hapus produk</button>
-<button type="button" id="pdNew" hidden>Batal</button>
+<div class="stats">
+<div class="stat"><small>Produk</small><b id="sProd">–</b></div>
+<div class="stat"><small>Section</small><b id="sSec">–</b></div>
+<div class="stat"><small>Diskon</small><b id="sSale">–</b></div>
 </div>
-<p class="muted" id="pdHint"></p>
-<button type="button" id="pdSelect" aria-pressed="false">Diskon banyak produk</button>
-<div id="bulk" class="panel" hidden>
-<strong id="bulkCount">0 produk dipilih</strong>
-<input id="bulkPct" type="number" inputmode="numeric" min="1" max="99" placeholder="Diskon (%)" aria-label="Diskon persen">
-<button type="button" id="bulkApply">Terapkan diskon</button>
-<button type="button" id="bulkClear">Hapus diskon</button>
+<div class="pdbar">
+<input id="pdQ" type="search" placeholder="Cari produk" aria-label="Cari produk">
+<button type="button" id="pdAdd">+ Produk</button>
 </div>
+<div id="pdChips" class="chips" aria-label="Filter section"></div>
+<div class="pdtools">
+<select id="pdFilter" aria-label="Filter harga"><option value="">Semua harga</option><option value="sale">Sedang diskon</option><option value="normal">Tanpa diskon</option></select>
+<button type="button" id="pdSelect" class="btn2" aria-pressed="false">Pilih &amp; diskon</button>
+</div>
+<details class="sec" id="jobBox" hidden><summary><span>Jadwal diskon</span><small id="jobCount"></small></summary><div><p class="muted" style="font-size:12px;margin:0 4px 8px">Jadwal disimpan di server dan tetap berjalan walau HP mati.</p><div id="jobList"></div></div></details>
 <div id="pdList"></div>
+<div id="pdEmpty" class="empty" hidden>Tidak ada produk yang cocok.</div>
+<div id="bulk" hidden>
+<strong id="bulkCount">0 produk dipilih</strong>
+<button type="button" id="bulkOpen">Atur diskon</button>
+</div>
 </div>
 <div id="tokoView" hidden>
 <details class="sec"><summary><span>Buka / tutup toko</span></summary><div class="fields"><label><input type="checkbox" id="stClosed"> Toko tutup</label><label class="muted" for="stMsg">Pesan saat tutup</label><textarea id="stMsg" rows="3" placeholder="Tutup dulu, buka lagi jam 08.00"></textarea></div></details>
@@ -437,7 +519,7 @@ aria-controls="pin"
 <div class="panel" style="display:grid;gap:10px">
 <label class="muted" for="ledText">Teks LED berjalan</label>
 <input id="ledText" maxlength="300" placeholder="Contoh: Toko buka setiap hari">
-<button type="button" id="ledSave">Simpan teks LED</button>
+<button type="button" id="ledSave" class="btn2">Simpan teks LED</button>
 </div>
 <div class="panel" style="display:grid;gap:10px">
 <input id="evTitle" maxlength="80" placeholder="Judul event" aria-label="Judul event">
@@ -462,6 +544,40 @@ aria-controls="pin"
 </section>
 
 </main>
+
+<dialog id="pdSheet" class="sheet" aria-labelledby="pdHead">
+<div class="sheet-body">
+<div class="grab" aria-hidden="true"></div>
+<h2 id="pdHead" tabindex="-1" autofocus>Tambah produk</h2>
+<label>Section<input id="pdCat" list="pdCats" maxlength="80" placeholder="Pilih atau ketik nama baru"></label><datalist id="pdCats"></datalist>
+<label>Nama produk<input id="pdName" maxlength="120" placeholder="Nama produk"></label>
+<select id="pdMode" aria-label="Jenis harga"><option value="set">Perubahan harga</option><option value="sale">Diskon</option></select>
+<input id="pdPrice" type="number" inputmode="numeric" min="1" placeholder="Harga (Rp)" aria-label="Harga atau diskon">
+<p class="muted" id="pdHint"></p>
+<small id="pdSched"></small>
+<button type="button" id="pdPlan" class="btn2" hidden>Jadwalkan diskon…</button>
+<p class="serr" role="alert"></p>
+<button type="button" id="pdSave">Simpan</button>
+<div class="duo"><button type="button" id="pdNew" class="btn2">Batal</button><button type="button" id="pdDel" class="danger" hidden>Hapus produk</button></div>
+</div>
+</dialog>
+
+<dialog id="dcSheet" class="sheet" aria-labelledby="dcHead">
+<div class="sheet-body">
+<div class="grab" aria-hidden="true"></div>
+<div><h2 id="dcHead" tabindex="-1" autofocus>Atur diskon</h2><small id="dcSub"></small></div>
+<div class="seg" id="dcSeg"><button type="button" data-when="now" aria-pressed="true">Sekarang</button><button type="button" data-when="later" aria-pressed="false">Jadwalkan</button></div>
+<label>Diskon (%)<input id="bulkPct" type="number" inputmode="numeric" min="1" max="99" placeholder="Contoh 20"></label>
+<div id="dcWhen" hidden>
+<label>Mulai (kosongkan jika sekarang)<input id="dcStart" type="datetime-local"></label>
+<label>Berakhir<input id="dcEnd" type="datetime-local"></label>
+<small>Waktu mengikuti jam perangkat. Jadwal berjalan di server, walau HP mati. Setelah berakhir, harga kembali normal.</small>
+</div>
+<p class="serr" role="alert"></p>
+<button type="button" id="bulkApply">Terapkan diskon</button>
+<div class="duo"><button type="button" id="dcClose" class="btn2">Batal</button><button type="button" id="bulkClear" class="danger">Hapus diskon</button></div>
+</div>
+</dialog>
 
 <dialog id="confirmDialog">
 <h3 id="cfTitle"></h3><p id="cfText"></p>
@@ -670,7 +786,7 @@ document.querySelector('.tabs').addEventListener('click', e => {
   else if (e.target.closest('#fab')) addMenu($('#addMenu').hidden);
   else if (e.target.closest('[data-add=produk],[data-add=section]')) {
     const sec = e.target.closest('[data-add]').dataset.add === 'section';
-    addMenu(false); go('produk'); editProduct(); $(sec ? '#pdCat' : '#pdName').focus();
+    addMenu(false); go('produk'); editProduct(); openSheet($('#pdSheet')); $(sec ? '#pdCat' : '#pdName').focus();
   }
   else if (e.target.closest('[data-add=event]')) { addMenu(false); go('events'); $('#evTitle').focus(); }
 });
@@ -680,7 +796,11 @@ document.addEventListener('click', e => { if (!e.target.closest('.tabs')) addMen
 /* PRODUK */
 let PRODUCTS = [], EDIT = null;
 const rupiah = n => 'Rp' + n.toLocaleString('id-ID');
-const fail = e => { $('#msg').className = 'error'; $('#msg').textContent = e.message; };
+const fail = e => {
+  const box = document.querySelector('dialog.sheet[open]:not(.closing) .serr');
+  if (box) { box.textContent = e.message; return; }
+  $('#msg').className = 'error'; $('#msg').textContent = e.message;
+};
 const baseOf = p => p.old_price || p.price;
 const cut = (p, pct) => Math.round(baseOf(p) * (100 - pct) / 100);
 function hint() {
@@ -692,6 +812,7 @@ function fillPrice() {
   $('#pdPrice').placeholder = sale ? 'Diskon (%), contoh 50' : 'Harga (Rp)';
   $('#pdPrice').value = !EDIT ? '' : sale ? (EDIT.old_price ? Math.round((1 - EDIT.price / EDIT.old_price) * 100) : '') : EDIT.price;
   hint();
+  $('#pdPlan').hidden = !sale;
 }
 $('#pdMode').addEventListener('change', fillPrice);
 $('#pdPrice').addEventListener('input', hint);
@@ -702,7 +823,10 @@ function paintSelect() {
   document.querySelectorAll('.all').forEach(b => b.hidden = !SELECT);
   $('#bulk').hidden = !SELECT;
   $('#bulkCount').textContent = SEL.size + ' produk dipilih';
-  $('#pdSelect').textContent = SELECT ? 'Selesai memilih' : 'Diskon banyak produk';
+  $('#pdSelect').textContent = SELECT ? 'Selesai memilih' : 'Pilih & diskon';
+  const hiddenSel = [...document.querySelectorAll('.pd.sel')].filter(b => b.hidden).length;
+  if (hiddenSel) $('#bulkCount').textContent += ` (${hiddenSel} tersembunyi filter)`;
+  $('#bulkOpen').disabled = !SEL.size;
   $('#pdSelect').setAttribute('aria-pressed', SELECT);
 }
 $('#pdSelect').addEventListener('click', () => { SELECT = !SELECT; SEL.clear(); editProduct(); paintSelect(); });
@@ -723,28 +847,37 @@ async function bulk(pct) {
   $('#msg').className = last ? 'error' : '';
   $('#msg').textContent = `${ok} dari ${items.length} produk diperbarui. ${last}`;
 }
-$('#bulkApply').addEventListener('click', () => {
-  const pct = Number($('#bulkPct').value);
-  if (!(pct >= 1 && pct <= 99)) return fail(new Error('Isi diskon 1 sampai 99 persen.'));
-  bulk(pct);
-});
-$('#bulkClear').addEventListener('click', () => bulk(0));
 function editProduct(p) {
   EDIT = p || null;
   $('#pdHead').textContent = p ? 'Ubah produk' : 'Tambah produk';
   $('#pdCat').value = p?.category || ''; $('#pdName').value = p?.name || ''; 
   $('#pdMode').value = p?.old_price ? 'sale' : 'set'; $('#pdMode').hidden = !p;
-  $('#pdDel').hidden = $('#pdNew').hidden = !p;
+  $('#pdSched').textContent = p && scheduled(p) ? `Ada jadwal diskon ${p.sale_pct}%: ${fmtTime(p.sale_start)} → ${fmtTime(p.sale_end)}. Harga di form ini adalah harga di luar jadwal.` : '';
+  $('#pdDel').hidden = !p; $('#pdDel').textContent = 'Hapus produk';
   fillPrice();
 }
+const shown = p => running(p)
+  ? { price: cut(p, p.sale_pct), old: baseOf(p) }
+  : { price: p.price, old: p.old_price };
 async function loadProducts() {
   try {
-    PRODUCTS = (await api('/api/events?r=products')).products;
+    PRODUCTS = (await api('/api/events?r=products')).products.map(p => p.regular_price === undefined ? p
+      : { ...p, live: p.price, liveOld: p.old_price, price: p.regular_price, old_price: p.regular_old_price });
     const cats = [...new Set(PRODUCTS.map(p => p.category))];
     $('#pdCats').innerHTML = cats.map(c => `<option value="${esc(c)}">`).join('');
     const open = new Set([...document.querySelectorAll('#pdList details[open]')].map(d => d.dataset.sec));
-    $('#pdList').innerHTML = cats.map(c => `<details class="sec" data-sec="${esc(c)}"${open.has(esc(c)) || open.has(c) ? ' open' : ''}><summary><span>${esc(c)}</span><small>${PRODUCTS.filter(p => p.category === c).length} produk</small></summary><div><button type="button" class="all" hidden>Pilih semua di section ini</button>` + PRODUCTS.filter(p => p.category === c).map(p =>
-      `<button type="button" class="pd" data-id="${p.id}"><span>${esc(p.name)}</span><span>${p.old_price ? `<s>${rupiah(p.old_price)}</s> ` : ''}${rupiah(p.price)}</span></button>`).join('') + '</div></details>').join('');
+    $('#pdList').innerHTML = cats.map(c => {
+      const items = PRODUCTS.filter(p => p.category === c), sale = items.filter(onSale).length;
+      return `<details class="sec" data-sec="${esc(c)}"${open.has(c) ? ' open' : ''}><summary><i class="sec-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 8l8-4 8 4v9l-8 4-8-4zM4 8l8 4 8-4M12 12v9"/></svg></i><span class="sec-name">${esc(c)}<small>${items.length} produk${sale ? ` · ${sale} diskon` : ''}</small></span></summary><div><button type="button" class="all btn2" hidden>Pilih semua yang tampil</button>` + items.map(p =>
+        `<button type="button" class="pd" data-id="${p.id}"><span class="nm">${esc(p.name)}</span><span class="pr">${shown(p).old ? `<s>${rupiah(shown(p).old)}</s>` : ''}${rupiah(shown(p).price)}</span></button>`).join('') + '</div></details>';
+    }).join('');
+    $('#sProd').textContent = PRODUCTS.length;
+    $('#sSec').textContent = cats.length;
+    $('#sSale').textContent = PRODUCTS.filter(onSale).length;
+    if (!cats.includes(CAT)) CAT = '';
+    $('#pdChips').innerHTML = ['', ...cats].map(c => `<button type="button" class="chip${c === CAT ? ' on' : ''}" aria-pressed="${c === CAT}" data-cat="${esc(c)}">${esc(c || 'Semua')}</button>`).join('');
+    applyFilter();
+    renderJobs();
     if (!EDIT) $('#pdMode').hidden = true;
     paintSelect();
   } catch (e) { fail(e); }
@@ -752,30 +885,180 @@ async function loadProducts() {
 $('#pdList').addEventListener('click', e => {
   const all = e.target.closest('.all');
   if (all) {
-    const ids = [...all.parentElement.querySelectorAll('.pd')].map(x => Number(x.dataset.id));
+    const ids = [...all.parentElement.querySelectorAll('.pd:not([hidden])')].map(x => Number(x.dataset.id));
     const full = ids.every(i => SEL.has(i));
     ids.forEach(i => full ? SEL.delete(i) : SEL.add(i));
     return paintSelect();
   }
   const b = e.target.closest('.pd'); if (!b) return;
   if (SELECT) { const i = Number(b.dataset.id); SEL.has(i) ? SEL.delete(i) : SEL.add(i); return paintSelect(); }
-  editProduct(PRODUCTS.find(p => p.id == b.dataset.id)); window.scrollTo({ top: 0 });
+  editProduct(PRODUCTS.find(p => p.id == b.dataset.id)); openSheet($('#pdSheet'));
 });
-$('#pdNew').addEventListener('click', () => editProduct());
+$('#pdNew').addEventListener('click', () => closeSheet($('#pdSheet')));
 $('#pdSave').addEventListener('click', async () => {
   const value = Number($('#pdPrice').value), sale = EDIT && $('#pdMode').value === 'sale';
   if (sale && !(value >= 1 && value <= 99)) return fail(new Error('Isi diskon 1 sampai 99 persen.'));
   const price = sale ? cut(EDIT, value) : value;
   try {
     await api('/api/events?r=products', { method: 'POST', body: JSON.stringify({ id: EDIT?.id, category: $('#pdCat').value, name: $('#pdName').value, price, old_price: sale ? baseOf(EDIT) : null }) });
-    editProduct(); await loadProducts(); $('#msg').className = ''; $('#msg').textContent = 'Produk disimpan.';
+    closeSheet($('#pdSheet')); editProduct(); await loadProducts(); $('#msg').className = ''; $('#msg').textContent = 'Produk disimpan.';
   } catch (e) { fail(e); }
 });
 $('#pdDel').addEventListener('click', async () => {
   const b = $('#pdDel');
   if (b.textContent !== 'Ketuk lagi untuk hapus') { b.textContent = 'Ketuk lagi untuk hapus'; setTimeout(() => b.textContent = 'Hapus produk', 3000); return; }
-  try { await api('/api/events?r=products', { method: 'DELETE', body: JSON.stringify({ id: EDIT.id }) }); editProduct(); await loadProducts(); } catch (e) { fail(e); }
+  try { await api('/api/events?r=products', { method: 'DELETE', body: JSON.stringify({ id: EDIT.id }) }); closeSheet($('#pdSheet')); editProduct(); await loadProducts(); } catch (e) { fail(e); }
 });
+
+/* ---------- bottom sheet ---------- */
+function openSheet(d) {
+  clearTimeout(d._t); d.classList.remove('closing');
+  d.querySelector('.serr').textContent = '';
+  if (!d.open) d.showModal();
+}
+function closeSheet(d) {
+  if (!d.open || d.classList.contains('closing')) return;
+  d.classList.add('closing');
+  d._t = setTimeout(() => { d.close(); d.classList.remove('closing'); }, 220);
+}
+document.querySelectorAll('dialog.sheet').forEach(d => {
+  d.addEventListener('cancel', e => { e.preventDefault(); closeSheet(d); });
+  d.addEventListener('click', e => { if (e.target === d) closeSheet(d); });
+});
+$('#pdAdd').addEventListener('click', () => { editProduct(); openSheet($('#pdSheet')); });
+
+/* ---------- cari dan filter produk ---------- */
+let CAT = '', OPEN_BEFORE = null;
+function applyFilter() {
+  const q = $('#pdQ').value.trim().toLowerCase(), f = $('#pdFilter').value, active = !!(q || f || CAT);
+  const secs = [...document.querySelectorAll('#pdList .sec')];
+  if (active && !OPEN_BEFORE) OPEN_BEFORE = new Set(secs.filter(d => d.open).map(d => d.dataset.sec));
+  const byId = new Map(PRODUCTS.map(p => [String(p.id), p]));
+  let shown = 0;
+  secs.forEach(d => {
+    let n = 0;
+    d.querySelectorAll('.pd').forEach(b => {
+      const p = byId.get(b.dataset.id);
+      const ok = !!p && (!CAT || p.category === CAT)
+        && (!q || (p.name + ' ' + p.category).toLowerCase().includes(q))
+        && (!f || (f === 'sale') === onSale(p));
+      b.hidden = !ok; if (ok) n++;
+    });
+    d.hidden = !n; shown += n;
+    if (active) d.open = !!n;
+    else if (OPEN_BEFORE) d.open = OPEN_BEFORE.has(d.dataset.sec);
+  });
+  if (!active) OPEN_BEFORE = null;
+  $('#pdEmpty').hidden = shown > 0;
+  $('#pdEmpty').textContent = PRODUCTS.length ? 'Tidak ada produk yang cocok.' : 'Belum ada produk.';
+  paintSelect();
+}
+$('#pdQ').addEventListener('input', applyFilter);
+$('#pdFilter').addEventListener('change', applyFilter);
+$('#pdChips').addEventListener('click', e => {
+  const c = e.target.closest('.chip'); if (!c) return;
+  CAT = c.dataset.cat;
+  document.querySelectorAll('.chip').forEach(x => { x.classList.toggle('on', x === c); x.setAttribute('aria-pressed', x === c); });
+  applyFilter();
+});
+
+/* ---------- sheet diskon ---------- */
+let TARGETS = [], WHEN = 'now';
+function setWhen(w) {
+  WHEN = w;
+  document.querySelectorAll('#dcSeg button').forEach(b => b.setAttribute('aria-pressed', b.dataset.when === w));
+  $('#dcWhen').hidden = w !== 'later';
+  $('#bulkApply').textContent = w === 'later' ? 'Simpan jadwal' : 'Terapkan diskon';
+}
+function openDiscount(ids, single) {
+  TARGETS = ids;
+  $('#dcSub').textContent = single ? single.name : ids.length + ' produk dipilih';
+  $('#dcSeg').hidden = $('#bulkClear').hidden = !!single;
+  $('#bulkPct').value = single ? $('#pdPrice').value : '';
+  $('#dcStart').value = $('#dcEnd').value = '';
+  setWhen(single ? 'later' : 'now');
+  openSheet($('#dcSheet'));
+}
+$('#bulkOpen').addEventListener('click', () => openDiscount([...SEL]));
+$('#pdPlan').addEventListener('click', () => {
+  const p = EDIT; if (!p) return;
+  openDiscount([p.id], p);
+  closeSheet($('#pdSheet'));
+});
+$('#dcSeg').addEventListener('click', e => { const b = e.target.closest('[data-when]'); if (b) setWhen(b.dataset.when); });
+$('#dcClose').addEventListener('click', () => closeSheet($('#dcSheet')));
+$('#bulkApply').addEventListener('click', async () => {
+  const pct = Number($('#bulkPct').value);
+  if (!(Number.isInteger(pct) && pct >= 1 && pct <= 99)) return fail(new Error('Isi diskon 1 sampai 99 persen.'));
+  if (WHEN === 'now') { closeSheet($('#dcSheet')); return bulk(pct); }
+  const start = $('#dcStart').value ? new Date($('#dcStart').value).getTime() : Date.now();
+  const end = new Date($('#dcEnd').value).getTime();
+  if (!(end > Date.now())) return fail(new Error('Isi waktu berakhir yang belum lewat.'));
+  if (end <= start) return fail(new Error('Waktu berakhir harus setelah waktu mulai.'));
+  const ids = [...TARGETS];
+  if (PRODUCTS.some(p => ids.includes(p.id) && scheduled(p)))
+    return fail(new Error('Sebagian produk sudah punya jadwal. Hapus dulu di "Jadwal diskon".'));
+  $('#bulkApply').disabled = true;
+  try {
+    await saveSchedule(ids, pct, new Date(start).toISOString(), new Date(end).toISOString());
+    closeSheet($('#dcSheet'));
+    await loadProducts();
+    $('#msg').className = 'success'; $('#msg').textContent = 'Jadwal diskon disimpan.';
+  } catch (e) { fail(e); }
+  finally { $('#bulkApply').disabled = false; }
+});
+$('#bulkClear').addEventListener('click', async () => {
+  closeSheet($('#dcSheet'));
+  const picked = PRODUCTS.filter(p => SEL.has(p.id)), planned = picked.filter(scheduled).map(p => p.id);
+  try {
+    if (planned.length) await saveSchedule(planned, null);
+    if (picked.some(p => p.old_price)) return bulk(0);
+    if (!planned.length) return fail(new Error('Tidak ada diskon pada produk yang dipilih.'));
+    await loadProducts();
+    $('#msg').className = 'success'; $('#msg').textContent = 'Jadwal diskon dihapus.';
+  } catch (e) { fail(e); }
+});
+
+/* ---------- jadwal diskon (disimpan dan dihitung di server) ---------- */
+const scheduled = p => !!p.sale_pct && Date.parse(p.sale_end) > Date.now();
+const running = p => scheduled(p) && Date.parse(p.sale_start) <= Date.now();
+const onSale = p => !!p.old_price || running(p);
+const fmtTime = x => new Date(x).toLocaleString('id-ID', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
+const saveSchedule = (ids, sale_pct, sale_start, sale_end) =>
+  api('/api/events?r=products', { method: 'POST', body: JSON.stringify({ ids, sale_pct, sale_start, sale_end }) });
+let JOBS = [], STAMP = '';
+const stamp = () => PRODUCTS.map(p => (running(p) ? 2 : scheduled(p) ? 1 : 0)).join('');
+function renderJobs() {
+  const groups = new Map();
+  PRODUCTS.filter(scheduled).forEach(p => {
+    const k = [p.sale_pct, p.sale_start, p.sale_end].join('|');
+    if (!groups.has(k)) groups.set(k, []);
+    groups.get(k).push(p);
+  });
+  JOBS = [...groups.values()].sort((a, b) => Date.parse(a[0].sale_start) - Date.parse(b[0].sale_start));
+  STAMP = stamp();
+  $('#jobBox').hidden = !JOBS.length;
+  $('#jobCount').textContent = JOBS.length + ' jadwal';
+  $('#jobList').innerHTML = JOBS.map((items, i) => {
+    const p = items[0], on = running(p);
+    const label = items.length === 1 ? p.name : items.length + ' produk';
+    return `<div class="job"><div><b>${p.sale_pct}% · ${esc(label)}</b><small>${fmtTime(p.sale_start)} → ${fmtTime(p.sale_end)}</small><small>${on ? 'Berjalan' : 'Menunggu'}</small></div><button type="button" class="danger" data-job="${i}">${on ? 'Akhiri' : 'Batalkan'}</button></div>`;
+  }).join('');
+}
+$('#jobList').addEventListener('click', async e => {
+  const b = e.target.closest('[data-job]'); if (!b) return;
+  if (!b.dataset.sure) { b.dataset.sure = '1'; const old = b.textContent; b.textContent = 'Yakin?'; setTimeout(() => { delete b.dataset.sure; b.textContent = old; }, 3000); return; }
+  b.disabled = true;
+  try {
+    await saveSchedule(JOBS[b.dataset.job].map(p => p.id), null);
+    await loadProducts();
+    $('#msg').className = 'success'; $('#msg').textContent = 'Jadwal dihapus.';
+  } catch (err) { b.disabled = false; fail(err); }
+});
+/* segarkan daftar saat ada jadwal yang mulai atau berakhir */
+setInterval(() => {
+  if (TAB === 'produk' && document.body.classList.contains('authed') && stamp() !== STAMP) loadProducts();
+}, 15000);
 
 /* TOKO */
 let STORE = {};
