@@ -274,6 +274,13 @@ body.authed .wrap{padding-bottom:calc(84px + env(safe-area-inset-bottom))}
 #msg{bottom:calc(100px + env(safe-area-inset-bottom))}
 </style>
 <style>#produkView h3{margin:18px 0 8px;font-size:14px}.pd{display:flex;justify-content:space-between;gap:10px;width:100%;margin-bottom:6px;padding:12px;text-align:left;background:#ffffff0d;color:inherit;border:1px solid #ffffff14}#produkView [hidden]{display:none}#pdCat,#pdName,#pdPrice,#pdMode{font-size:16px}</style>
+<style>
+.dock::before{background:#2a2a32;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='132' height='64'%3E%3Cpath d='M0 0C30 0 28 40 66 40S102 0 132 0V64H0Z'/%3E%3C/svg%3E") 50% 0/132px 64px no-repeat,linear-gradient(#000 0 0) 0 0/calc(50% - 65px) 100% no-repeat,linear-gradient(#000 0 0) 100% 0/calc(50% - 65px) 100% no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='132' height='64'%3E%3Cpath d='M0 0C30 0 28 40 66 40S102 0 132 0V64H0Z'/%3E%3C/svg%3E") 50% 0/132px 64px no-repeat,linear-gradient(#000 0 0) 0 0/calc(50% - 65px) 100% no-repeat,linear-gradient(#000 0 0) 100% 0/calc(50% - 65px) 100% no-repeat}
+.dock .tab{color:#a2a3ad}.dock .tab.on{color:#fff}.dock .tab .cnt{background:#e9eaee;color:#111}
+.fab{width:58px;height:58px;margin-top:-22px;border:0;background:#e9eaee}
+#tokoView:not([hidden]){display:grid;grid-template-columns:minmax(0,1fr);gap:10px}#tokoView textarea,#tokoView input[type=file]{box-sizing:border-box;min-width:0;max-width:100%;padding:10px;border-radius:12px;border:1px solid #ffffff24;background:#111116;color:inherit}#tokoView textarea,#tokoView select{font-size:16px;width:100%}
+.strow{display:grid;grid-template-columns:1fr auto;gap:6px;padding:10px 0;border-top:1px solid #ffffff14}.strow span{grid-column:1/-1}
+</style>
 </head>
 
 <body class="checking">
@@ -356,7 +363,17 @@ aria-controls="pin"
 </div>
 <div id="pdList"></div>
 </div>
-<div id="tokoView" class="panel" hidden><p class="muted">Belum aktif. Yang akan ada di sini:</p><ul><li>Buka/tutup toko</li><li>Info pembayaran dan kontak</li><li>Status/stok produk</li><li>Terlaris</li><li>Syarat order dan FAQ</li><li>Ganti password</li></ul></div>
+<div id="tokoView" class="panel" hidden>
+<label><input type="checkbox" id="stClosed"> Toko tutup</label>
+<label class="muted" for="stMsg">Pesan saat tutup</label><textarea id="stMsg" rows="3" placeholder="Tutup dulu, buka lagi jam 08.00"></textarea>
+<label class="muted" for="stPay">Info pembayaran (tampil di atas QRIS)</label><textarea id="stPay" rows="3" placeholder="Transfer sesuai nominal"></textarea>
+<label class="muted" for="stQris">Ganti gambar QRIS (maks 600 KB)</label><input type="file" id="stQris" accept="image/*">
+<label class="muted" for="stWa">Kontak admin: Nama | nomor, satu per baris</label><textarea id="stWa" rows="3" placeholder="Admin Utama | 62812..."></textarea>
+<label class="muted" for="stTerms">Syarat order, satu per baris</label><textarea id="stTerms" rows="3" placeholder="Pastikan akun tidak privat"></textarea>
+<label class="muted" for="stFaq">FAQ: Pertanyaan | Jawaban, satu per baris</label><textarea id="stFaq" rows="3" placeholder="Berapa lama? | 5-30 menit"></textarea>
+<strong>Stok/status dan terlaris</strong><div id="stProducts"></div>
+<button type="button" id="stSave" disabled>Simpan pengaturan toko</button>
+</div>
 <div id="eventsView" hidden>
 <div class="panel" style="display:grid;gap:10px">
 <label class="muted" for="ledText">Teks LED berjalan</label>
@@ -571,6 +588,7 @@ function render() {
   document.querySelectorAll('.subtab').forEach(x => x.classList.toggle('on', x.dataset.tab === TAB));
   document.querySelectorAll('.tab').forEach(x => x.classList.toggle('on', x.dataset.tab === main));
   if (TAB === 'produk') loadProducts();
+  if (TAB === 'toko') loadStore();
   if (soon) { $('#orders').hidden = $('#reviewsList').hidden = document.querySelector('.filters').hidden = true; return; }
   $('#orders').hidden = isRv || isEv; $('#reviewsList').hidden = !isRv; document.querySelector('.filters').hidden = isRv || isEv;
   if (isEv) { loadEvents(); return; }
@@ -613,7 +631,7 @@ function editProduct(p) {
 }
 async function loadProducts() {
   try {
-    PRODUCTS = (await api('/api/products')).products;
+    PRODUCTS = (await api('/api/events?r=products')).products;
     const cats = [...new Set(PRODUCTS.map(p => p.category))];
     $('#pdCats').innerHTML = cats.map(c => `<option value="${esc(c)}">`).join('');
     $('#pdList').innerHTML = cats.map(c => `<h3>${esc(c)}</h3>` + PRODUCTS.filter(p => p.category === c).map(p =>
@@ -629,14 +647,50 @@ $('#pdNew').addEventListener('click', () => editProduct());
 $('#pdSave').addEventListener('click', async () => {
   const price = Number($('#pdPrice').value), sale = EDIT && $('#pdMode').value === 'sale';
   try {
-    await api('/api/products', { method: 'POST', body: JSON.stringify({ id: EDIT?.id, category: $('#pdCat').value, name: $('#pdName').value, price, old_price: sale ? EDIT.old_price || EDIT.price : null }) });
+    await api('/api/events?r=products', { method: 'POST', body: JSON.stringify({ id: EDIT?.id, category: $('#pdCat').value, name: $('#pdName').value, price, old_price: sale ? EDIT.old_price || EDIT.price : null }) });
     editProduct(); await loadProducts(); $('#msg').className = ''; $('#msg').textContent = 'Produk disimpan.';
   } catch (e) { fail(e); }
 });
 $('#pdDel').addEventListener('click', async () => {
   const b = $('#pdDel');
   if (b.textContent !== 'Ketuk lagi untuk hapus') { b.textContent = 'Ketuk lagi untuk hapus'; setTimeout(() => b.textContent = 'Hapus produk', 3000); return; }
-  try { await api('/api/products', { method: 'DELETE', body: JSON.stringify({ id: EDIT.id }) }); editProduct(); await loadProducts(); } catch (e) { fail(e); }
+  try { await api('/api/events?r=products', { method: 'DELETE', body: JSON.stringify({ id: EDIT.id }) }); editProduct(); await loadProducts(); } catch (e) { fail(e); }
+});
+
+/* TOKO */
+let STORE = {};
+const FIELDS = { stMsg: 'closedMsg', stPay: 'pay', stWa: 'contacts', stTerms: 'terms', stFaq: 'faq' };
+async function loadStore() {
+  $('#stSave').disabled = true;
+  try {
+    STORE = (await api('/api/events?r=store')).store;
+    const list = (await api('/api/events?r=products')).products;
+    $('#stClosed').checked = !!STORE.closed;
+    for (const i in FIELDS) $('#' + i).value = STORE[FIELDS[i]] || '';
+    $('#stProducts').innerHTML = list.map(p => {
+      const k = p.category + '|' + p.name;
+      return `<div class="strow" data-k="${esc(k).replace(/"/g, '&quot;')}"><span>${esc(p.name)}<small class="muted"> ${esc(p.category)}</small></span>
+      <select>${['', 'habis', 'gangguan'].map(v => `<option value="${v}"${(STORE.status?.[k] || '') === v ? ' selected' : ''}>${v || 'tersedia'}</option>`).join('')}</select>
+      <label><input type="checkbox"${STORE.best?.includes(k) ? ' checked' : ''}> Terlaris</label></div>`;
+    }).join('');
+    $('#stSave').disabled = false;
+  } catch (e) { fail(e); }
+}
+$('#stQris').addEventListener('change', e => {
+  const f = e.target.files[0]; if (!f) return;
+  if (f.size > 600000) { e.target.value = ''; return fail(new Error('Gambar QRIS terlalu besar.')); }
+  const r = new FileReader(); r.onload = () => STORE.qris = r.result; r.readAsDataURL(f);
+});
+$('#stSave').addEventListener('click', async () => {
+  STORE.closed = $('#stClosed').checked; STORE.status = {}; STORE.best = [];
+  for (const i in FIELDS) STORE[FIELDS[i]] = $('#' + i).value.trim();
+  document.querySelectorAll('.strow').forEach(r => {
+    const v = r.querySelector('select').value;
+    if (v) STORE.status[r.dataset.k] = v;
+    if (r.querySelector('input').checked) STORE.best.push(r.dataset.k);
+  });
+  try { await api('/api/events?r=store', { method: 'POST', body: JSON.stringify({ store: STORE }) }); $('#msg').className = ''; $('#msg').textContent = 'Pengaturan toko disimpan.'; }
+  catch (e) { fail(e); }
 });
 
 /* GERAK HALUS: kartu bergeser mulus saat daftar berubah */
