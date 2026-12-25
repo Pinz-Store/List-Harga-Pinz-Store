@@ -1,6 +1,7 @@
 const crypto = require('crypto');
 const {supa} = require('./_supa');
 const notify = require('./_notify');
+const {effective} = require('./_sale');
 function isImage(b,path){
  if(path.endsWith('.jpg')) return b.subarray(0,3).toString('hex')==='ffd8ff';
  if(path.endsWith('.png')) return b.subarray(0,8).toString('hex')==='89504e470d0a1a0a';
@@ -17,9 +18,10 @@ module.exports = async (req,res) => {
   const service=String(b.service_name||'').trim(), category=String(b.category||'').trim(), target=String(b.target_url||'').trim();
   const quantity=Number(b.quantity);
   if(name.length<2 || name.length>80 || wa.length<8 || wa.length>18 || !service || service.length>120 || !category || category.length>80 || !target || target.length>500 || !Number.isInteger(quantity) || quantity<1 || quantity>1000000) return json(res,400,{error:'Periksa kembali data pesanan.'});
-  const pr=await supa('/rest/v1/store_products?select=price&category=eq.'+encodeURIComponent(category)+'&name=eq.'+encodeURIComponent(service));
+  const pr=await supa('/rest/v1/store_products?select=*&category=eq.'+encodeURIComponent(category)+'&name=eq.'+encodeURIComponent(service));
   if(!pr.ok) return json(res,502,{error:'Daftar harga tidak dapat diakses.'});
-  const price=(await pr.json())[0]?.price;
+  const row=(await pr.json())[0];
+  const price=row&&effective(row).price;
   if(!price) return json(res,400,{error:'Produk tidak ditemukan. Muat ulang halaman.'});
   const st=await require('./_store').get().catch(()=>({}));
   if(st.closed) return json(res,403,{error:st.closedMsg||'Toko sedang tutup.'});
