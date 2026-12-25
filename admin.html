@@ -328,6 +328,13 @@ button:active:not(:disabled){scale:.97}
 .sec .sec{background:#ffffff08}
 .sec summary>span{flex:1}
 </style>
+<style>
+#pdSelect{width:100%;margin-top:10px}#pdHint:empty{display:none}
+#bulk:not([hidden]){display:grid;gap:8px;position:sticky;top:8px;z-index:5;margin-top:10px;background:#1b1b20;animation:rise .4s var(--smooth)}
+#bulkPct{font-size:16px}
+.pd.sel{background:#e9eaee;color:#111}.pd.sel::before{content:"✓"}
+.all{width:100%;margin-bottom:8px}
+</style>
 </head>
 
 <body class="checking">
@@ -407,6 +414,14 @@ aria-controls="pin"
 <button type="button" id="pdSave">Simpan</button>
 <button type="button" id="pdDel" hidden>Hapus produk</button>
 <button type="button" id="pdNew" hidden>Batal</button>
+</div>
+<p class="muted" id="pdHint"></p>
+<button type="button" id="pdSelect" aria-pressed="false">Diskon banyak produk</button>
+<div id="bulk" class="panel" hidden>
+<strong id="bulkCount">0 produk dipilih</strong>
+<input id="bulkPct" type="number" inputmode="numeric" min="1" max="99" placeholder="Diskon (%)" aria-label="Diskon persen">
+<button type="button" id="bulkApply">Terapkan diskon</button>
+<button type="button" id="bulkClear">Hapus diskon</button>
 </div>
 <div id="pdList"></div>
 </div>
@@ -666,12 +681,61 @@ document.addEventListener('click', e => { if (!e.target.closest('.tabs')) addMen
 let PRODUCTS = [], EDIT = null;
 const rupiah = n => 'Rp' + n.toLocaleString('id-ID');
 const fail = e => { $('#msg').className = 'error'; $('#msg').textContent = e.message; };
+const baseOf = p => p.old_price || p.price;
+const cut = (p, pct) => Math.round(baseOf(p) * (100 - pct) / 100);
+function hint() {
+  const pct = Number($('#pdPrice').value), sale = EDIT && $('#pdMode').value === 'sale';
+  $('#pdHint').textContent = sale && pct > 0 && pct < 100 ? `${rupiah(baseOf(EDIT))} jadi ${rupiah(cut(EDIT, pct))}` : '';
+}
+function fillPrice() {
+  const sale = EDIT && $('#pdMode').value === 'sale';
+  $('#pdPrice').placeholder = sale ? 'Diskon (%), contoh 50' : 'Harga (Rp)';
+  $('#pdPrice').value = !EDIT ? '' : sale ? (EDIT.old_price ? Math.round((1 - EDIT.price / EDIT.old_price) * 100) : '') : EDIT.price;
+  hint();
+}
+$('#pdMode').addEventListener('change', fillPrice);
+$('#pdPrice').addEventListener('input', hint);
+let SELECT = false;
+const SEL = new Set();
+function paintSelect() {
+  document.querySelectorAll('.pd').forEach(b => b.classList.toggle('sel', SEL.has(Number(b.dataset.id))));
+  document.querySelectorAll('.all').forEach(b => b.hidden = !SELECT);
+  $('#bulk').hidden = !SELECT;
+  $('#bulkCount').textContent = SEL.size + ' produk dipilih';
+  $('#pdSelect').textContent = SELECT ? 'Selesai memilih' : 'Diskon banyak produk';
+  $('#pdSelect').setAttribute('aria-pressed', SELECT);
+}
+$('#pdSelect').addEventListener('click', () => { SELECT = !SELECT; SEL.clear(); editProduct(); paintSelect(); });
+async function bulk(pct) {
+  const items = PRODUCTS.filter(p => SEL.has(p.id) && (pct || p.old_price));
+  if (!items.length) return fail(new Error(pct ? 'Pilih produk dulu.' : 'Tidak ada diskon pada produk yang dipilih.'));
+  const buttons = [$('#bulkApply'), $('#bulkClear'), $('#pdSelect')];
+  buttons.forEach(b => b.disabled = true);
+  let ok = 0, last = '';
+  for (const p of items) {
+    try {
+      await api('/api/events?r=products', { method: 'POST', body: JSON.stringify({ id: p.id, category: p.category, name: p.name, price: pct ? cut(p, pct) : p.old_price, old_price: pct ? baseOf(p) : null }) });
+      ok++;
+    } catch (e) { last = e.message; }
+  }
+  buttons.forEach(b => b.disabled = false);
+  await loadProducts();
+  $('#msg').className = last ? 'error' : '';
+  $('#msg').textContent = `${ok} dari ${items.length} produk diperbarui. ${last}`;
+}
+$('#bulkApply').addEventListener('click', () => {
+  const pct = Number($('#bulkPct').value);
+  if (!(pct >= 1 && pct <= 99)) return fail(new Error('Isi diskon 1 sampai 99 persen.'));
+  bulk(pct);
+});
+$('#bulkClear').addEventListener('click', () => bulk(0));
 function editProduct(p) {
   EDIT = p || null;
   $('#pdHead').textContent = p ? 'Ubah produk' : 'Tambah produk';
-  $('#pdCat').value = p?.category || ''; $('#pdName').value = p?.name || ''; $('#pdPrice').value = p?.price || '';
+  $('#pdCat').value = p?.category || ''; $('#pdName').value = p?.name || ''; 
   $('#pdMode').value = p?.old_price ? 'sale' : 'set'; $('#pdMode').hidden = !p;
   $('#pdDel').hidden = $('#pdNew').hidden = !p;
+  fillPrice();
 }
 async function loadProducts() {
   try {
@@ -679,20 +743,31 @@ async function loadProducts() {
     const cats = [...new Set(PRODUCTS.map(p => p.category))];
     $('#pdCats').innerHTML = cats.map(c => `<option value="${esc(c)}">`).join('');
     const open = new Set([...document.querySelectorAll('#pdList details[open]')].map(d => d.dataset.sec));
-    $('#pdList').innerHTML = cats.map(c => `<details class="sec" data-sec="${esc(c)}"${open.has(esc(c)) || open.has(c) ? ' open' : ''}><summary><span>${esc(c)}</span><small>${PRODUCTS.filter(p => p.category === c).length} produk</small></summary><div>` + PRODUCTS.filter(p => p.category === c).map(p =>
+    $('#pdList').innerHTML = cats.map(c => `<details class="sec" data-sec="${esc(c)}"${open.has(esc(c)) || open.has(c) ? ' open' : ''}><summary><span>${esc(c)}</span><small>${PRODUCTS.filter(p => p.category === c).length} produk</small></summary><div><button type="button" class="all" hidden>Pilih semua di section ini</button>` + PRODUCTS.filter(p => p.category === c).map(p =>
       `<button type="button" class="pd" data-id="${p.id}"><span>${esc(p.name)}</span><span>${p.old_price ? `<s>${rupiah(p.old_price)}</s> ` : ''}${rupiah(p.price)}</span></button>`).join('') + '</div></details>').join('');
     if (!EDIT) $('#pdMode').hidden = true;
+    paintSelect();
   } catch (e) { fail(e); }
 }
 $('#pdList').addEventListener('click', e => {
+  const all = e.target.closest('.all');
+  if (all) {
+    const ids = [...all.parentElement.querySelectorAll('.pd')].map(x => Number(x.dataset.id));
+    const full = ids.every(i => SEL.has(i));
+    ids.forEach(i => full ? SEL.delete(i) : SEL.add(i));
+    return paintSelect();
+  }
   const b = e.target.closest('.pd'); if (!b) return;
+  if (SELECT) { const i = Number(b.dataset.id); SEL.has(i) ? SEL.delete(i) : SEL.add(i); return paintSelect(); }
   editProduct(PRODUCTS.find(p => p.id == b.dataset.id)); window.scrollTo({ top: 0 });
 });
 $('#pdNew').addEventListener('click', () => editProduct());
 $('#pdSave').addEventListener('click', async () => {
-  const price = Number($('#pdPrice').value), sale = EDIT && $('#pdMode').value === 'sale';
+  const value = Number($('#pdPrice').value), sale = EDIT && $('#pdMode').value === 'sale';
+  if (sale && !(value >= 1 && value <= 99)) return fail(new Error('Isi diskon 1 sampai 99 persen.'));
+  const price = sale ? cut(EDIT, value) : value;
   try {
-    await api('/api/events?r=products', { method: 'POST', body: JSON.stringify({ id: EDIT?.id, category: $('#pdCat').value, name: $('#pdName').value, price, old_price: sale ? EDIT.old_price || EDIT.price : null }) });
+    await api('/api/events?r=products', { method: 'POST', body: JSON.stringify({ id: EDIT?.id, category: $('#pdCat').value, name: $('#pdName').value, price, old_price: sale ? baseOf(EDIT) : null }) });
     editProduct(); await loadProducts(); $('#msg').className = ''; $('#msg').textContent = 'Produk disimpan.';
   } catch (e) { fail(e); }
 });
