@@ -1,7 +1,7 @@
 const auth=require('./_auth');
 const {supa}=require('./_supa');
 const PRICES=require('./_prices');
-const T='/rest/v1/products',H={'Content-Type':'application/json'};
+const T='/rest/v1/store_products',H={'Content-Type':'application/json'};
 const list=async()=>{const r=await supa(T+'?select=*&order=category.asc,price.asc&limit=1000');if(!r.ok)throw new Error(await r.text());return r.json();};
 module.exports=async(req,res)=>{
  res.setHeader('Cache-Control','no-store');
