@@ -281,6 +281,39 @@ body.authed .wrap{padding-bottom:calc(84px + env(safe-area-inset-bottom))}
 #tokoView:not([hidden]){display:grid;grid-template-columns:minmax(0,1fr);gap:10px}#tokoView textarea,#tokoView input[type=file]{box-sizing:border-box;min-width:0;max-width:100%;padding:10px;border-radius:12px;border:1px solid #ffffff24;background:#111116;color:inherit}#tokoView textarea,#tokoView select{font-size:16px;width:100%}
 .strow{display:grid;grid-template-columns:1fr auto;gap:6px;padding:10px 0;border-top:1px solid #ffffff14}.strow span{grid-column:1/-1}
 </style>
+<style>
+.tabs.dock{grid-template-columns:1fr 1fr 84px 1fr 1fr;height:68px;bottom:calc(14px + env(safe-area-inset-bottom));filter:drop-shadow(0 10px 18px #000a) drop-shadow(0 0 14px #ffffff1f)}
+.dock::before{border-radius:34px;background:#efeff3;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='152' height='68'%3E%3Cpath d='M0 0C36 0 34 51 76 51S116 0 152 0V68H0Z'/%3E%3C/svg%3E") 50% 0/152px 68px no-repeat,linear-gradient(#000 0 0) 0 0/calc(50% - 75px) 100% no-repeat,linear-gradient(#000 0 0) 100% 0/calc(50% - 75px) 100% no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='152' height='68'%3E%3Cpath d='M0 0C36 0 34 51 76 51S116 0 152 0V68H0Z'/%3E%3C/svg%3E") 50% 0/152px 68px no-repeat,linear-gradient(#000 0 0) 0 0/calc(50% - 75px) 100% no-repeat,linear-gradient(#000 0 0) 100% 0/calc(50% - 75px) 100% no-repeat}
+.dock .tab{min-height:68px;font-size:11.5px;color:#6d6e78;transition:color .2s}
+.dock .tab.on{color:#0d0d10}.dock .tab svg{stroke-width:1.8;transition:translate .25s}.dock .tab.on svg{translate:0 -2px;stroke-width:2.3}
+.dock .tab .cnt{background:#111;color:#fff}
+.fab{width:60px;height:60px;margin:-18px auto 0;align-self:start;border:0;background:linear-gradient(160deg,#4a4a55,#0e0e12);color:#fff;box-shadow:0 8px 18px #0006,0 0 20px #ffffff38,inset 0 1px 0 #ffffff40;transition:rotate .25s}
+.fab[aria-expanded=true]{rotate:45deg}
+#msg{bottom:calc(122px + env(safe-area-inset-bottom))}
+</style>
+<style>
+:root{--smooth:cubic-bezier(.22,1,.36,1);interpolate-size:allow-keywords}
+.sec{margin-top:10px;border-radius:18px;background:#ffffff08;border:1px solid #ffffff14;overflow:hidden}
+.sec summary{display:flex;align-items:center;gap:10px;min-height:56px;padding:0 16px;list-style:none;cursor:pointer;font-weight:700}
+.sec summary::-webkit-details-marker{display:none}
+.sec summary small{margin-left:auto;color:#a2a3ad;font-weight:400;white-space:nowrap}
+.sec summary::after{content:"";width:8px;height:8px;border:solid #a2a3ad;border-width:0 2px 2px 0;rotate:45deg;transition:rotate .35s var(--smooth)}
+.sec[open] summary::after{rotate:225deg}
+.sec>div{padding:0 10px 4px}
+.sec::details-content{block-size:0;overflow:clip;transition:block-size .4s var(--smooth),content-visibility .4s allow-discrete}
+.sec[open]::details-content{block-size:auto}
+.sec[open]>div{animation:rise .4s var(--smooth)}
+#produkView:not([hidden]),#tokoView:not([hidden]),#eventsView:not([hidden]),#orders:not([hidden]),#reviewsList:not([hidden]),#subtabs:not([hidden]){animation:rise .42s var(--smooth)}
+#addMenu:not([hidden]){animation:pop .32s var(--smooth);transform-origin:50% 100%}
+#pageTitle{animation:rise .4s var(--smooth)}
+.tabs.dock{transition:translate .45s var(--smooth),opacity .35s}
+.fab{transition:rotate .4s var(--smooth),scale .2s var(--smooth)}
+button{transition:scale .2s var(--smooth),background-color .25s,color .25s,border-color .25s}
+button:active:not(:disabled){scale:.97}
+@keyframes rise{from{opacity:0;translate:0 10px}}
+@keyframes pop{from{opacity:0;scale:.9}}
+@media(prefers-reduced-motion:reduce){*,.sec::details-content{animation:none!important;transition:none!important}}
+</style>
 </head>
 
 <body class="checking">
@@ -634,8 +667,9 @@ async function loadProducts() {
     PRODUCTS = (await api('/api/events?r=products')).products;
     const cats = [...new Set(PRODUCTS.map(p => p.category))];
     $('#pdCats').innerHTML = cats.map(c => `<option value="${esc(c)}">`).join('');
-    $('#pdList').innerHTML = cats.map(c => `<h3>${esc(c)}</h3>` + PRODUCTS.filter(p => p.category === c).map(p =>
-      `<button type="button" class="pd" data-id="${p.id}"><span>${esc(p.name)}</span><span>${p.old_price ? `<s>${rupiah(p.old_price)}</s> ` : ''}${rupiah(p.price)}</span></button>`).join('')).join('');
+    const open = new Set([...document.querySelectorAll('#pdList details[open]')].map(d => d.dataset.sec));
+    $('#pdList').innerHTML = cats.map(c => `<details class="sec" data-sec="${esc(c)}"${open.has(esc(c)) || open.has(c) ? ' open' : ''}><summary><span>${esc(c)}</span><small>${PRODUCTS.filter(p => p.category === c).length} produk</small></summary><div>` + PRODUCTS.filter(p => p.category === c).map(p =>
+      `<button type="button" class="pd" data-id="${p.id}"><span>${esc(p.name)}</span><span>${p.old_price ? `<s>${rupiah(p.old_price)}</s> ` : ''}${rupiah(p.price)}</span></button>`).join('') + '</div></details>').join('');
     if (!EDIT) $('#pdMode').hidden = true;
   } catch (e) { fail(e); }
 }
