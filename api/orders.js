@@ -21,6 +21,9 @@ module.exports = async (req,res) => {
   if(!pr.ok) return json(res,502,{error:'Daftar harga tidak dapat diakses.'});
   const price=(await pr.json())[0]?.price;
   if(!price) return json(res,400,{error:'Produk tidak ditemukan. Muat ulang halaman.'});
+  const st=await require('./_store').get().catch(()=>({}));
+  if(st.closed) return json(res,403,{error:st.closedMsg||'Toko sedang tutup.'});
+  if(st.status?.[category+'|'+service]) return json(res,400,{error:'Produk sedang '+st.status[category+'|'+service]+'.'});
   const total_price=price*quantity;
   const path=String(b.proof_path||'');
   if(!/^[0-9a-f-]{36}\.(jpg|png|webp)$/.test(path)) return json(res,400,{error:'Bukti pembayaran wajib diunggah.'});
