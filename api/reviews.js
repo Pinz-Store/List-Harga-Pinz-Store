@@ -13,10 +13,7 @@ module.exports=async(req,res)=>{
    const a=await supa('/rest/v1/reviews?status=eq.approved&select=rating');
    const all=a.ok?await a.json():[];
    const avg=all.length?all.reduce((s,x)=>s+x.rating,0)/all.length:0;
-   const c=await supa('/rest/v1/chat_stories?select=category,image_path&order=created_at.desc&limit=60');
-   const chats=c.ok?await c.json():[];
-   const chatUrls=await sign(chats.map(x=>x.image_path));
-   return res.status(200).json({chats:chats.filter(x=>chatUrls[x.image_path]).map(x=>({category:x.category,image:chatUrls[x.image_path]})),count:all.length,average:Math.round(avg*10)/10,reviews:rows.map(x=>({name:x.display_name,product:x.service_name,rating:x.rating,comment:x.comment,date:x.created_at,image:urls[x.image_path]||null}))});
+   return res.status(200).json({count:all.length,average:Math.round(avg*10)/10,reviews:rows.map(x=>({name:x.display_name,product:x.service_name,rating:x.rating,comment:x.comment,date:x.created_at,image:urls[x.image_path]||null}))});
   }
   if(req.method!=='POST')return res.status(405).json({error:'Method tidak diizinkan.'});
   const b=req.body||{};
