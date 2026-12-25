@@ -52,7 +52,7 @@ body.checking #login{visibility:hidden}
 @keyframes edge{to{--a:360deg}}
 .mark{width:44px;height:44px;display:block;margin-bottom:28px}
 .card h1{margin:0;font-size:28px;line-height:1.2;letter-spacing:-.03em}
-.sub{margin:4px 0 28px;color:#a2a3ad}
+.subtab{margin:4px 0 28px;color:#a2a3ad}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 .field{position:relative}
 .field input{width:100%;height:52px;padding:0 54px 0 16px;font-size:16px;border-radius:12px;background:#0b0b0e;border-color:#ffffff1a}
@@ -258,6 +258,22 @@ body.authed .wrap{padding-bottom:calc(84px + env(safe-area-inset-bottom))}
 .tabs:focus-within{translate:0 0;opacity:1;pointer-events:auto}
 #msg{bottom:calc(68px + env(safe-area-inset-bottom))}
 </style>
+<style>
+#subtabs{display:flex;gap:6px;margin:0 0 12px}#subtabs[hidden]{display:none}
+.subtab{flex:1;min-height:42px;border-radius:999px;background:#ffffff0f;color:#a2a3ad;border:1px solid #ffffff14}
+.subtab.on{background:#e9eaee;color:#111}
+.tabs.dock{display:grid;grid-template-columns:1fr 1fr 76px 1fr 1fr;width:min(400px,calc(100% - 24px));padding:0;background:none;border:0;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none;overflow:visible}
+.dock::before{content:"";position:absolute;inset:0;z-index:-1;border-radius:32px;background:#e9eaee;-webkit-mask:radial-gradient(circle 39px at 50% 4px,#0000 98%,#000);mask:radial-gradient(circle 39px at 50% 4px,#0000 98%,#000)}
+.dock .tab{flex-direction:column;gap:2px;min-height:64px;font-size:11px;color:#6b6c75;background:none}
+.dock .tab.on{color:#111;font-weight:700;background:none}
+.dock .tab svg{width:22px;height:22px}
+.dock .tab .cnt{position:absolute;top:5px;left:calc(50% + 6px);background:#111;color:#fff}
+.fab{width:62px;height:62px;margin:-28px auto 0;padding:0;border-radius:50%;font-size:32px;font-weight:300;background:#fff;color:#111;border:4px solid #2a2a32;box-shadow:0 8px 24px #000a}
+#addMenu{position:absolute;bottom:calc(100% + 40px);left:50%;translate:-50% 0;display:grid;gap:6px;width:230px;padding:8px;border-radius:20px;background:#2a2a32;border:1px solid #ffffff1f}
+#addMenu[hidden]{display:none}
+#msg{bottom:calc(100px + env(safe-area-inset-bottom))}
+</style>
+<style>#produkView h3{margin:18px 0 8px;font-size:14px}.pd{display:flex;justify-content:space-between;gap:10px;width:100%;margin-bottom:6px;padding:12px;text-align:left;background:#ffffff0d;color:inherit;border:1px solid #ffffff14}#produkView [hidden]{display:none}#pdCat,#pdName,#pdPrice,#pdMode{font-size:16px}</style>
 </head>
 
 <body class="checking">
@@ -318,6 +334,7 @@ aria-controls="pin"
 
 <section id="dashboard" class="hidden">
 <p id="msg" role="status" aria-live="polite"></p>
+<div id="subtabs"><button type="button" class="subtab on" data-tab="active">Aktif <span class="cnt" id="c-active">0</span></button><button type="button" class="subtab" data-tab="trash">Arsip <span class="cnt" id="c-trash">0</span></button><button type="button" class="subtab" data-tab="reviews">Ulasan <span class="cnt" id="c-reviews">0</span></button></div>
 <div class="filters">
 <input id="q" type="search" placeholder="Cari kode atau nama pelanggan" aria-label="Cari pesanan">
 <select id="fPay" aria-label="Filter status pembayaran"><option value="">Pembayaran</option><option value="pending">Menunggu</option><option value="paid">Lunas</option><option value="rejected">Ditolak</option></select>
@@ -326,6 +343,20 @@ aria-controls="pin"
 
 <div id="orders" class="orders"></div>
 <div id="reviewsList" class="orders" hidden></div>
+<div id="produkView" hidden>
+<div class="panel" style="display:grid;gap:10px">
+<strong id="pdHead">Tambah produk</strong>
+<input id="pdCat" list="pdCats" maxlength="80" placeholder="Section (ketik nama baru untuk menambah)" aria-label="Section"><datalist id="pdCats"></datalist>
+<input id="pdName" maxlength="120" placeholder="Nama produk" aria-label="Nama produk">
+<select id="pdMode" aria-label="Jenis harga"><option value="set">Perubahan harga</option><option value="sale">Diskon</option></select>
+<input id="pdPrice" type="number" inputmode="numeric" min="1" placeholder="Harga (Rp)" aria-label="Harga">
+<button type="button" id="pdSave">Simpan</button>
+<button type="button" id="pdDel" hidden>Hapus produk</button>
+<button type="button" id="pdNew" hidden>Batal</button>
+</div>
+<div id="pdList"></div>
+</div>
+<div id="tokoView" class="panel" hidden><p class="muted">Belum aktif. Yang akan ada di sini:</p><ul><li>Buka/tutup toko</li><li>Info pembayaran dan kontak</li><li>Status/stok produk</li><li>Terlaris</li><li>Syarat order dan FAQ</li><li>Ganti password</li></ul></div>
 <div id="eventsView" hidden>
 <div class="panel" style="display:grid;gap:10px">
 <label class="muted" for="ledText">Teks LED berjalan</label>
@@ -344,12 +375,13 @@ aria-controls="pin"
 <div id="evAdmin"></div>
 </div>
 
-<nav class="tabs" role="tablist" aria-label="Menu">
-<span class="slider" aria-hidden="true"></span>
-<button type="button" class="tab on" data-tab="active" role="tab"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h10"/></svg><span>Aktif</span><span class="cnt" id="c-active">0</span></button>
-<button type="button" class="tab" data-tab="trash" role="tab"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h16v11H4zM3 4h18v4H3zM10 12h4"/></svg><span>Arsip</span><span class="cnt" id="c-trash">0</span></button>
-<button type="button" class="tab" data-tab="reviews" role="tab"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.700 5.600 6.100.800-4.500 4.200 1.100 6-5.400-2.900-5.400 2.900 1.100-6-4.500-4.200 6.100-.800z"/></svg><span>Ulasan</span><span class="cnt" id="c-reviews">0</span></button>
-<button type="button" class="tab" data-tab="events" role="tab"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16v14H4zM4 10h16M8 3v5M16 3v5"/></svg><span>Event</span></button>
+<nav class="tabs dock" aria-label="Menu">
+<button type="button" class="tab on" data-tab="active"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h10"/></svg><span>Pesanan</span><span class="cnt" id="c-dock">0</span></button>
+<button type="button" class="tab" data-tab="events"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16v14H4zM4 10h16M8 3v5M16 3v5"/></svg><span>Event</span></button>
+<button type="button" class="fab" id="fab" aria-label="Tambah" aria-expanded="false">+</button>
+<button type="button" class="tab" data-tab="produk"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8l8-4 8 4v9l-8 4-8-4zM4 8l8 4 8-4M12 12v9"/></svg><span>Produk</span></button>
+<button type="button" class="tab" data-tab="toko"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10v10h16V10M3 10l2-6h14l2 6zM10 20v-6h4v6"/></svg><span>Toko</span></button>
+<div id="addMenu" hidden><button type="button" data-add="event">Tambah event</button><button type="button" data-add="produk">Tambah produk</button><button type="button" data-add="section">Tambah section</button></div>
 </nav>
 </section>
 
@@ -530,9 +562,16 @@ function render() {
   ALL.forEach(o => cnt[tabOf(o)]++);
   for (const k in cnt) $('#c-' + k).textContent = cnt[k];
   const isRv = TAB === 'reviews';
-  $('#pageTitle').textContent = { active: 'Pesanan aktif', trash: 'Arsip', reviews: 'Ulasan', events: 'Event' }[TAB];
+  $('#pageTitle').textContent = { active: 'Pesanan aktif', trash: 'Arsip', reviews: 'Ulasan', events: 'Event', produk: 'Produk', toko: 'Toko' }[TAB];
   const isEv = TAB === 'events';
-  $('#eventsView').hidden = !isEv;
+  $('#eventsView').hidden = !isEv; $('#pdMode').hidden = !EDIT;
+  const soon = TAB === 'produk' || TAB === 'toko', main = isEv || soon ? TAB : 'active';
+  $('#produkView').hidden = TAB !== 'produk'; $('#tokoView').hidden = TAB !== 'toko';
+  $('#subtabs').hidden = isEv || soon; $('#c-dock').textContent = cnt.active;
+  document.querySelectorAll('.subtab').forEach(x => x.classList.toggle('on', x.dataset.tab === TAB));
+  document.querySelectorAll('.tab').forEach(x => x.classList.toggle('on', x.dataset.tab === main));
+  if (TAB === 'produk') loadProducts();
+  if (soon) { $('#orders').hidden = $('#reviewsList').hidden = document.querySelector('.filters').hidden = true; return; }
   $('#orders').hidden = isRv || isEv; $('#reviewsList').hidden = !isRv; document.querySelector('.filters').hidden = isRv || isEv;
   if (isEv) { loadEvents(); return; }
   if (isRv) { loadReviews().catch(e => { $('#msg').className = 'error'; $('#msg').textContent = e.message; }); return; }
@@ -545,15 +584,60 @@ function render() {
   $('#orders').innerHTML = list.map(card).join('')
     || `<div class="empty">${filtered ? 'Tidak ada pesanan yang cocok dengan pencarian atau filter.' : EMPTY[TAB]}</div>`;
 }
+function go(tab) { TAB = tab; window.scrollTo({ top: 0 }); render(); }
+function addMenu(open) { $('#addMenu').hidden = !open; $('#fab').setAttribute('aria-expanded', open); }
+$('#subtabs').addEventListener('click', e => { const t = e.target.closest('.subtab'); if (t) go(t.dataset.tab); });
 document.querySelector('.tabs').addEventListener('click', e => {
-  const t = e.target.closest('.tab'); if (!t) return;
-  TAB = t.dataset.tab;
-  document.querySelectorAll('.tab').forEach(x => x.classList.toggle('on', x === t));
-  $('.slider').style.transform = `translateX(${[...document.querySelectorAll('.tab')].indexOf(t) * 100}%)`;
-  window.scrollTo({ top: 0 });
-  smooth(render);
+  const t = e.target.closest('.tab');
+  if (t) { addMenu(false); go(t.dataset.tab); }
+  else if (e.target.closest('#fab')) addMenu($('#addMenu').hidden);
+  else if (e.target.closest('[data-add=produk],[data-add=section]')) {
+    const sec = e.target.closest('[data-add]').dataset.add === 'section';
+    addMenu(false); go('produk'); editProduct(); $(sec ? '#pdCat' : '#pdName').focus();
+  }
+  else if (e.target.closest('[data-add=event]')) { addMenu(false); go('events'); $('#evTitle').focus(); }
 });
+document.addEventListener('click', e => { if (!e.target.closest('.tabs')) addMenu(false); });
 ['#q', '#fPay', '#fSt'].forEach(i => $(i).addEventListener('input', render));
+
+/* PRODUK */
+let PRODUCTS = [], EDIT = null;
+const rupiah = n => 'Rp' + n.toLocaleString('id-ID');
+const fail = e => { $('#msg').className = 'error'; $('#msg').textContent = e.message; };
+function editProduct(p) {
+  EDIT = p || null;
+  $('#pdHead').textContent = p ? 'Ubah produk' : 'Tambah produk';
+  $('#pdCat').value = p?.category || ''; $('#pdName').value = p?.name || ''; $('#pdPrice').value = p?.price || '';
+  $('#pdMode').value = p?.old_price ? 'sale' : 'set'; $('#pdMode').hidden = !p;
+  $('#pdDel').hidden = $('#pdNew').hidden = !p;
+}
+async function loadProducts() {
+  try {
+    PRODUCTS = (await api('/api/products')).products;
+    const cats = [...new Set(PRODUCTS.map(p => p.category))];
+    $('#pdCats').innerHTML = cats.map(c => `<option value="${esc(c)}">`).join('');
+    $('#pdList').innerHTML = cats.map(c => `<h3>${esc(c)}</h3>` + PRODUCTS.filter(p => p.category === c).map(p =>
+      `<button type="button" class="pd" data-id="${p.id}"><span>${esc(p.name)}</span><span>${p.old_price ? `<s>${rupiah(p.old_price)}</s> ` : ''}${rupiah(p.price)}</span></button>`).join('')).join('');
+    if (!EDIT) $('#pdMode').hidden = true;
+  } catch (e) { fail(e); }
+}
+$('#pdList').addEventListener('click', e => {
+  const b = e.target.closest('.pd'); if (!b) return;
+  editProduct(PRODUCTS.find(p => p.id == b.dataset.id)); window.scrollTo({ top: 0 });
+});
+$('#pdNew').addEventListener('click', () => editProduct());
+$('#pdSave').addEventListener('click', async () => {
+  const price = Number($('#pdPrice').value), sale = EDIT && $('#pdMode').value === 'sale';
+  try {
+    await api('/api/products', { method: 'POST', body: JSON.stringify({ id: EDIT?.id, category: $('#pdCat').value, name: $('#pdName').value, price, old_price: sale ? EDIT.old_price || EDIT.price : null }) });
+    editProduct(); await loadProducts(); $('#msg').className = ''; $('#msg').textContent = 'Produk disimpan.';
+  } catch (e) { fail(e); }
+});
+$('#pdDel').addEventListener('click', async () => {
+  const b = $('#pdDel');
+  if (b.textContent !== 'Ketuk lagi untuk hapus') { b.textContent = 'Ketuk lagi untuk hapus'; setTimeout(() => b.textContent = 'Hapus produk', 3000); return; }
+  try { await api('/api/products', { method: 'DELETE', body: JSON.stringify({ id: EDIT.id }) }); editProduct(); await loadProducts(); } catch (e) { fail(e); }
+});
 
 /* GERAK HALUS: kartu bergeser mulus saat daftar berubah */
 function smooth(update) {
