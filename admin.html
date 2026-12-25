@@ -475,7 +475,7 @@ aria-controls="pin"
 
 <section id="dashboard" class="hidden">
 <p id="msg" role="status" aria-live="polite"></p>
-<div id="subtabs"><button type="button" class="subtab on" data-tab="active">Aktif <span class="cnt" id="c-active">0</span></button><button type="button" class="subtab" data-tab="trash">Arsip <span class="cnt" id="c-trash">0</span></button><button type="button" class="subtab" data-tab="reviews">Ulasan <span class="cnt" id="c-reviews">0</span></button><button type="button" class="subtab" data-tab="chat">Chat</button></div>
+<div id="subtabs"><button type="button" class="subtab on" data-tab="active">Aktif <span class="cnt" id="c-active">0</span></button><button type="button" class="subtab" data-tab="trash">Arsip <span class="cnt" id="c-trash">0</span></button><button type="button" class="subtab" data-tab="reviews">Ulasan <span class="cnt" id="c-reviews">0</span></button></div>
 <div class="filters">
 <input id="q" type="search" placeholder="Cari kode atau nama pelanggan" aria-label="Cari pesanan">
 <select id="fPay" aria-label="Filter status pembayaran"><option value="">Pembayaran</option><option value="pending">Menunggu</option><option value="paid">Lunas</option><option value="rejected">Ditolak</option></select>
@@ -485,16 +485,6 @@ aria-controls="pin"
 <div id="orders" class="orders"></div>
 <button type="button" id="askRv" hidden style="width:100%;margin:0 0 12px">Salin ajakan ulasan untuk pembeli</button>
 <div id="reviewsList" class="orders" hidden></div>
-<div id="chatView" hidden>
-<form id="chatForm" style="display:grid;gap:10px;margin:0 0 16px">
-<p style="margin:0;font-size:13px;color:#a2a3ad">Tutup dulu nama, nomor, foto profil, dan bukti bayar di SS sebelum diupload.</p>
-<select id="chatCat" aria-label="Kategori"><option>Suntik Sosmed</option><option>APK Premium</option><option>GGMP</option><option>Drag Headshot</option><option>Lainnya</option></select>
-<input id="chatFile" type="file" accept="image/*" multiple aria-label="Pilih screenshot chat">
-<button type="submit" id="chatSend">Upload</button>
-<p id="chatStatus" role="status" style="margin:0;font-size:13px"></p>
-</form>
-<div id="chatList" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px"></div>
-</div>
 <div id="produkView" hidden>
 <div class="stats">
 <div class="stat"><small>Produk</small><b id="sProd">–</b></div>
@@ -764,9 +754,9 @@ function render() {
   const cnt = { active: 0, trash: 0 };
   ALL.forEach(o => cnt[tabOf(o)]++);
   for (const k in cnt) $('#c-' + k).textContent = cnt[k];
-  const isRv = TAB === 'reviews', isChat = TAB === 'chat';
-  $('#askRv').hidden = !isRv; $('#chatView').hidden = !isChat;
-  $('#pageTitle').textContent = { active: 'Pesanan aktif', trash: 'Arsip', reviews: 'Ulasan', chat: 'Cerita dari Chat', events: 'Event', produk: 'Produk', toko: 'Toko' }[TAB];
+  const isRv = TAB === 'reviews';
+  $('#askRv').hidden = !isRv;
+  $('#pageTitle').textContent = { active: 'Pesanan aktif', trash: 'Arsip', reviews: 'Ulasan', events: 'Event', produk: 'Produk', toko: 'Toko' }[TAB];
   const isEv = TAB === 'events';
   $('#eventsView').hidden = !isEv; $('#pdMode').hidden = !EDIT;
   const soon = TAB === 'produk' || TAB === 'toko', main = isEv || soon ? TAB : 'active';
@@ -777,8 +767,7 @@ function render() {
   if (TAB === 'produk') loadProducts();
   if (TAB === 'toko') loadStore();
   if (soon) { $('#orders').hidden = $('#reviewsList').hidden = document.querySelector('.filters').hidden = true; return; }
-  $('#orders').hidden = isRv || isEv || isChat; $('#reviewsList').hidden = !isRv; document.querySelector('.filters').hidden = isRv || isEv || isChat;
-  if (isChat) { loadChats().catch(chatMsg); return; }
+  $('#orders').hidden = isRv || isEv; $('#reviewsList').hidden = !isRv; document.querySelector('.filters').hidden = isRv || isEv;
   if (isEv) { loadEvents(); return; }
   if (isRv) { loadReviews().catch(e => { $('#msg').className = 'error'; $('#msg').textContent = e.message; }); return; }
   const q = $('#q').value.trim().toLowerCase(), fp = $('#fPay').value, fs = $('#fSt').value;
@@ -1393,58 +1382,7 @@ $('#reviewsList').addEventListener('click', async e => {
   }
 });
 
-/* CERITA DARI CHAT */
-const chatMsg = e => { $('#chatStatus').textContent = e.message || e; };
-async function loadChats() {
-  const { chats } = await api('/api/admin-reviews?chat=1');
-  $('#chatList').innerHTML = chats.map(c => `
-    <div style="display:grid;gap:6px;align-content:start">
-      <img src="${esc(c.image_url)}" alt="SS chat" loading="lazy" style="width:100%;height:170px;object-fit:cover;object-position:top;border-radius:12px">
-      <small>${esc(c.category)}</small>
-      <button type="button" class="no" data-del="${esc(c.id)}">Hapus</button>
-    </div>`).join('') || '<div class="empty">Belum ada SS chat.</div>';
-}
-// Dikecilkan dan disimpan ulang jadi JPG: halaman lebih ringan, metadata foto ikut hilang.
-async function shrink(file) {
-  const img = await createImageBitmap(file);
-  const k = Math.min(1, 1600 / Math.max(img.width, img.height));
-  const c = document.createElement('canvas');
-  c.width = Math.round(img.width * k); c.height = Math.round(img.height * k);
-  c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
-  return new Promise((ok, no) => c.toBlob(b => b ? ok(b) : no(new Error('Gambar gagal diproses.')), 'image/jpeg', .85));
-}
-$('#chatForm').addEventListener('submit', async e => {
-  e.preventDefault();
-  const files = [...$('#chatFile').files], category = $('#chatCat').value;
-  if (!files.length) return chatMsg('Pilih gambar dulu.');
-  if (!confirm('Data pribadi pelanggan sudah ditutup di semua gambar?')) return;
-  $('#chatSend').disabled = true;
-  let done = 0;
-  try {
-    for (const file of files) {
-      chatMsg(`Mengupload ${done + 1} dari ${files.length}...`);
-      const blob = await shrink(file);
-      const s = await api('/api/admin-reviews', { method: 'POST', body: JSON.stringify({ action: 'sign' }) });
-      const up = await fetch(s.upload_url, { method: 'PUT', headers: { 'Content-Type': 'image/jpeg' }, body: blob });
-      if (!up.ok) throw new Error('Upload gambar gagal.');
-      await api('/api/admin-reviews', { method: 'POST', body: JSON.stringify({ path: s.path, category }) });
-      done++;
-    }
-    $('#chatForm').reset();
-    chatMsg(done + ' gambar terupload.');
-  } catch (err) {
-    chatMsg(`${done} terupload, lalu gagal: ${err.message}`);
-  }
-  $('#chatSend').disabled = false;
-  loadChats().catch(chatMsg);
-});
-$('#chatList').addEventListener('click', async e => {
-  const b = e.target.closest('[data-del]');
-  if (!b || !confirm('Hapus SS ini?')) return;
-  b.disabled = true;
-  try { await api('/api/admin-reviews', { method: 'DELETE', body: JSON.stringify({ id: b.dataset.del }) }); await loadChats(); }
-  catch (err) { chatMsg(err); b.disabled = false; }
-});
+/* AJAKAN ULASAN */
 $('#askRv').addEventListener('click', async () => {
   const text = `Makasih sudah order di Pinz Store! Kalau sempat, tulis ulasan singkat di sini ya: ${location.origin}/?ulasan=1\nJujur aja, masukan juga boleh 🙏`;
   try { await navigator.clipboard.writeText(text); $('#askRv').textContent = 'Tersalin, tinggal tempel di WhatsApp'; }
