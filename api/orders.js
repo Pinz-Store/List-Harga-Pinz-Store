@@ -17,7 +17,7 @@ module.exports = async (req,res) => {
   const service=String(b.service_name||'').trim(), category=String(b.category||'').trim(), target=String(b.target_url||'').trim();
   const quantity=Number(b.quantity);
   if(name.length<2 || name.length>80 || wa.length<8 || wa.length>18 || !service || service.length>120 || !category || category.length>80 || !target || target.length>500 || !Number.isInteger(quantity) || quantity<1 || quantity>1000000) return json(res,400,{error:'Periksa kembali data pesanan.'});
-  const pr=await supa('/rest/v1/products?select=price&category=eq.'+encodeURIComponent(category)+'&name=eq.'+encodeURIComponent(service));
+  const pr=await supa('/rest/v1/store_products?select=price&category=eq.'+encodeURIComponent(category)+'&name=eq.'+encodeURIComponent(service));
   if(!pr.ok) return json(res,502,{error:'Daftar harga tidak dapat diakses.'});
   const price=(await pr.json())[0]?.price;
   if(!price) return json(res,400,{error:'Produk tidak ditemukan. Muat ulang halaman.'});
